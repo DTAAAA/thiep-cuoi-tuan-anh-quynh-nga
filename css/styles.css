@@ -2467,14 +2467,14 @@ textarea {
     height: 162px;
   }
 
-  /* Album 4-column (4 x 3 = 12 photos) */
+  /* Album 3-column (3 x 2 = 6 unused photos) */
   .sec-album {
     padding: 28px 40px 44px;
   }
 
   .album-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
 
   /* Thank you 2-column editorial spread */

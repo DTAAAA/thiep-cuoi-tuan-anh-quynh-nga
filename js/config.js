@@ -115,13 +115,15 @@ window.WEDDING_CONFIG = {
     { src: "assets/images/photo-09.jpg", alt: "Tuấn Anh & Quỳnh Nga - Rạng rỡ hạnh phúc" },
     { src: "assets/images/photo-10.jpg", alt: "Tuấn Anh & Quỳnh Nga - Sánh bước bên nhau" },
     { src: "assets/images/photo-11.jpg", alt: "Tuấn Anh & Quỳnh Nga - Gắn kết trọn đời" },
-    { src: "assets/images/photo-12.jpg", alt: "Tuấn Anh & Quỳnh Nga - Nhẫn cưới minh chứng tình yêu" }
+    { src: "assets/images/photo-12.jpg", alt: "Tuấn Anh & Quỳnh Nga - Nhẫn cưới minh chứng tình yêu" },
+    { src: "assets/images/photo-13.jpg", alt: "Chú rể Tuấn Anh lịch lãm ngày cưới" }
   ],
+  albumPhotoIndices: [0, 5, 8, 9, 10, 11],
   music: {
-    title: "Váy Cưới - Trung Tự",
+    title: "Váy Cưới - Kai Đinh x ERIK",
     shortTitle: "Váy Cưới",
-    youtubeVideoId: "uiM4tVUzdW8",
-    fallbackYoutubeId: "vxADgU5PYz8",
+    youtubeVideoId: "hSxQln8dIQQ",
+    fallbackYoutubeId: "",
     customMusicUrl: ""
   },
   customMusicUrl: "",

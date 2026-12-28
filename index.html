@@ -21,14 +21,6 @@
   <!-- ========== MÀN HÌNH MỞ ĐẦU THIỆP (ENVELOPE COVER) ========== -->
   <section id="opening-screen" class="opening-screen" aria-label="Mở đầu thiệp cưới">
     <div class="opening-frame">
-      <button type="button" id="open-link-builder-btn" class="link-builder-pill" title="Nhập tên khách mời &amp; tạo link cá nhân hóa">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-        </svg>
-        <span>Tạo link mời</span>
-      </button>
-
       <div class="opening-content">
         <header class="opening-header animate-fade-down">
           <p class="opening-subtitle">TRÂN TRỌNG KÍNH MỜI !</p>
@@ -36,22 +28,8 @@
           <div class="opening-guest-wrap">
             <div class="opening-guest-line-row">
               <span id="opening-guest-display" class="opening-guest-name">Quý Khách cùng người thương</span>
-              <button type="button" id="inline-edit-guest-btn" class="inline-edit-icon" aria-label="Sửa tên người được mời" title="Sửa tên người được mời">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 20h9"></path>
-                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
-                </svg>
-              </button>
             </div>
             <div class="opening-dotted-line" aria-hidden="true"></div>
-          </div>
-
-          <div id="opening-quick-input" class="opening-quick-input" hidden>
-            <input type="text" id="opening-guest-input" class="quick-guest-field" placeholder="Nhập tên khách mời (VD: Bạn Minh &amp; gia đình)" maxlength="60" aria-label="Nhập tên khách mời" />
-            <div class="quick-guest-actions">
-              <button type="button" id="opening-copy-link-btn" class="quick-action-btn quick-action-primary">Sao chép link mời</button>
-              <button type="button" id="opening-done-edit-btn" class="quick-action-btn">Xong</button>
-            </div>
           </div>
         </header>
 
@@ -96,7 +74,6 @@
           <a href="#section-gifts">Mừng cưới</a>
           <a href="#section-album">Album</a>
         </div>
-        <button type="button" id="desktop-link-builder-btn" class="desktop-nav-cta">Tạo link mời</button>
       </nav>
 
       <!-- SECTION 1: HERO / SAVE THE DATE -->
@@ -181,32 +158,32 @@
           <p class="guest-invite-sub">Đến dự bữa tiệc thân mật mừng hạnh phúc cùng gia đình chúng tôi</p>
         </div>
 
-        <!-- Photo Strip 2 (3-column staggered trio) -->
+        <!-- Photo Strip 2 (3-column staggered trio: Cô dâu | Cặp đôi | Chú rể) -->
         <div class="photo-strip-3 reveal">
-          <button type="button" class="photo-tile photo-tile-side" data-photo-index="4" aria-label="Xem ảnh cưới 5">
+          <button type="button" class="photo-tile photo-tile-side" data-photo-index="4" aria-label="Xem ảnh cô dâu Quỳnh Nga">
             <img src="assets/images/photo-05.jpg" alt="Cô dâu Quỳnh Nga" loading="lazy" />
           </button>
           <button type="button" class="photo-tile photo-tile-center" data-photo-index="3" aria-label="Xem ảnh cưới 4">
             <img src="assets/images/photo-04.jpg" alt="Tuấn Anh và Quỳnh Nga" loading="lazy" />
           </button>
-          <button type="button" class="photo-tile photo-tile-side" data-photo-index="5" aria-label="Xem ảnh cưới 6">
-            <img src="assets/images/photo-06.jpg" alt="Tuấn Anh và Quỳnh Nga" loading="lazy" />
+          <button type="button" class="photo-tile photo-tile-side" data-photo-index="12" aria-label="Xem ảnh chú rể Tuấn Anh">
+            <img src="assets/images/photo-13.jpg" alt="Chú rể Tuấn Anh" loading="lazy" />
           </button>
         </div>
 
       </section>
 
-      <!-- SECTION 3: BRIDE & GROOM EVENTS -->
+      <!-- SECTION 3: GROOM & BRIDE EVENTS (NHÀ TRAI TRƯỚC, NHÀ GÁI SAU) -->
       <section class="sec sec-events" id="section-events">
         <div class="events-dual-grid">
-          <div class="events-side-col events-side-bride">
-            <div id="bride-events-container" class="events-stack"></div>
+          <div class="events-side-col events-side-groom">
+            <div id="groom-events-container" class="events-stack"></div>
           </div>
 
           <hr class="divider-burgundy mobile-only-divider reveal" />
 
-          <div class="events-side-col events-side-groom">
-            <div id="groom-events-container" class="events-stack"></div>
+          <div class="events-side-col events-side-bride">
+            <div id="bride-events-container" class="events-stack"></div>
           </div>
         </div>
       </section>
@@ -377,7 +354,6 @@
 
       <footer class="site-footer">
         <p class="footer-couple">Tuấn Anh <span class="footer-heart">♥</span> Quỳnh Nga • 10 - 11.01.2027</p>
-        <button type="button" id="footer-link-builder-btn" class="footer-link-btn">Tạo link mời khách</button>
       </footer>
     </main>
   </div>
@@ -401,7 +377,7 @@
     </button>
     <button type="button" id="music-track-label" class="music-track-label" title="Bật/tắt nhạc nền Váy Cưới">
       <span class="track-icon" aria-hidden="true">♪</span>
-      <span class="track-full">Váy Cưới - Trung Tự</span>
+      <span class="track-full">Váy Cưới - Kai Đinh x ERIK</span>
       <span class="track-short">Váy Cưới</span>
     </button>
   </div>
@@ -426,38 +402,13 @@
     </div>
   </div>
 
-  <!-- ========== MODAL: TẠO LINK MỜI KHÁCH (?Ten=) ========== -->
-  <div id="link-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="link-modal-title" hidden>
-    <div class="modal-card link-modal-card">
-      <button type="button" class="modal-close" data-close-modal="link-modal" aria-label="Đóng">&times;</button>
-      <h3 id="link-modal-title" class="qr-modal-title">Tạo Link Mời Cá Nhân Hóa</h3>
-      <p class="link-modal-desc">Nhập tên người được mời để hiển thị trên phong bì mở đầu và nội dung thiệp:</p>
-
-      <label for="link-guest-input" class="link-label">Tên khách mời</label>
-      <input type="text" id="link-guest-input" class="rsvp-input" placeholder="VD: Bạn Tuấn Anh &amp; Ng Thương" maxlength="60" />
-
-      <div class="link-preview-box">
-        <span class="link-preview-caption">Xem trước:</span>
-        <span id="link-preview-name" class="link-preview-name">Quý Khách cùng người thương</span>
-      </div>
-
-      <label for="generated-url-output" class="link-label">Đường dẫn thiệp mời</label>
-      <input type="text" id="generated-url-output" class="rsvp-input link-url-output" readonly />
-
-      <div class="qr-actions">
-        <button type="button" id="copy-invite-url-btn" class="qr-btn qr-btn-primary">Sao chép link</button>
-        <button type="button" id="apply-guest-name-btn" class="qr-btn qr-btn-outline">Áp dụng ngay</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ========== LIGHTBOX: XEM ẢNH CƯỚI ========== -->
   <div id="lightbox-modal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Xem ảnh cưới phóng to" hidden>
     <button type="button" class="lightbox-close" id="lightbox-close-btn" aria-label="Đóng xem ảnh">&times;</button>
     <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev-btn" aria-label="Ảnh trước">&#10094;</button>
     <div class="lightbox-stage">
       <img id="lightbox-img" src="" alt="" class="lightbox-img" />
-      <p id="lightbox-counter" class="lightbox-counter">1 / 12</p>
+      <p id="lightbox-counter" class="lightbox-counter">1 / 13</p>
     </div>
     <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next-btn" aria-label="Ảnh tiếp theo">&#10095;</button>
   </div>

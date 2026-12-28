@@ -14,19 +14,14 @@ Thiệp cưới điện tử tĩnh (không cần cài đặt, không cần build
   ```
   rồi truy cập `http://localhost:8765`.
 
-## 2. Cách tạo link mời cá nhân hóa cho từng khách
-Thiệp hỗ trợ **cả 2 cách**:
-1. **Dùng tham số `?Ten=` trên đường dẫn**, ví dụ:
-   ```text
-   https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n%20Minh%20c%C3%B9ng%20ng%C6%B0%E1%BB%9Di%20th%C6%B0%C6%A1ng
-   ```
-2. **Dùng ngay nút "Tạo link mời"** ở góc trên màn hình mở đầu, thanh menu máy tính hoặc cuối trang:
-   - Nhập tên người được mời
-   - Xem trước ngay dòng chữ thư pháp màu đỏ trên phong bì
-   - Bấm **Sao chép link** để gửi qua Zalo/Messenger/Facebook
+## 2. Cơ chế 1 link tạo thiệp & link gửi khách (chỉ xem)
+- **Link tạo thiệp (chỉ cô dâu chú rể dùng để nhập/đổi tên khách):**  
+  `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/tao-link.html`
+- **Link gửi khách (chế độ chỉ xem, không có nút chỉnh sửa):**  
+  Ví dụ: `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n+Nga+c%C3%B9ng+ng%C6%B0%E1%BB%9Di+th%C6%B0%C6%A1ng`
 
 ## 3. Nhạc nền
-- Mặc định thiệp phát bài **Váy Cưới - Trung Tự** qua YouTube IFrame API (tự lặp lại, có nút bật/tắt góc trái dưới và tự chuyển sang bản dự phòng hoặc giai điệu piano nhẹ nếu thiết bị chặn YouTube).
+- Mặc định thiệp phát bài **Váy Cưới - Kai Đinh x ERIK** qua YouTube IFrame API (tự lặp lại, có nút bật/tắt góc trái dưới và tự chuyển sang giai điệu piano nhẹ nếu thiết bị chặn YouTube).
 - Nếu muốn dùng file MP3 riêng không phụ thuộc YouTube: đặt file nhạc vào `assets/audio/vay-cuoi.mp3` rồi điền `customMusicUrl: "assets/audio/vay-cuoi.mp3"` trong `music` của `js/config.js`.
 
 ## 4. Cấu trúc thư mục

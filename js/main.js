@@ -15,7 +15,7 @@
 
   // ---------- Audio Manager (MP3 override -> YouTube "Váy Cưới" -> Web Audio Piano fallback) ----------
   const musicCfg = cfg.music || {
-    title: "Váy Cưới - Trung Tự",
+    title: "Váy Cưới - Kai Đinh x ERIK",
     shortTitle: "Váy Cưới",
     youtubeVideoId: "",
     fallbackYoutubeId: "",
@@ -138,7 +138,7 @@
       const shortSpan = label.querySelector(".track-short");
       if (fullSpan && shortSpan) {
         if (musicState.playing) {
-          fullSpan.textContent = musicState.mode === "piano" ? "Giai điệu piano" : (musicCfg.title || "Váy Cưới - Trung Tự");
+          fullSpan.textContent = musicState.mode === "piano" ? "Giai điệu piano" : (musicCfg.title || "Váy Cưới - Kai Đinh x ERIK");
           shortSpan.textContent = musicState.mode === "piano" ? "Nhạc nền" : (musicCfg.shortTitle || "Váy Cưới");
         } else {
           fullSpan.textContent = "Đã tạm dừng • Váy Cưới";
@@ -505,11 +505,18 @@
     const grid = document.getElementById("album-grid");
     if (!grid) return;
 
-    grid.innerHTML = cfg.photos.map((photo, idx) => `
-      <button type="button" class="album-tile reveal" data-photo-index="${idx}" aria-label="Xem ảnh ${idx + 1}: ${photo.alt}">
+    const indices = Array.isArray(cfg.albumPhotoIndices) && cfg.albumPhotoIndices.length
+      ? cfg.albumPhotoIndices
+      : cfg.photos.map((_p, i) => i);
+
+    grid.innerHTML = indices.map((photoIdx, pos) => {
+      const photo = cfg.photos[photoIdx];
+      if (!photo) return "";
+      return `
+      <button type="button" class="album-tile reveal" data-photo-index="${photoIdx}" aria-label="Xem ảnh ${pos + 1}: ${photo.alt}">
         <img src="${photo.src}" alt="${photo.alt}" loading="lazy" />
-      </button>
-    `).join("");
+      </button>`;
+    }).join("");
   }
 
   // ---------- Countdown Timer ----------
@@ -602,10 +609,13 @@
     const el = document.getElementById(id);
     if (!el) return;
     el.hidden = true;
+    const qrModal = document.getElementById("qr-modal");
+    const linkModal = document.getElementById("link-modal");
+    const lbModal = document.getElementById("lightbox-modal");
     if (
-      document.getElementById("qr-modal").hidden &&
-      document.getElementById("link-modal").hidden &&
-      document.getElementById("lightbox-modal").hidden
+      (!qrModal || qrModal.hidden) &&
+      (!linkModal || linkModal.hidden) &&
+      (!lbModal || lbModal.hidden)
     ) {
       document.body.style.overflow = "";
     }
@@ -699,54 +709,59 @@
     // Open envelope
     document.getElementById("open-envelope-btn").addEventListener("click", openInvitation);
 
-    // Inline guest name editing on opening screen
+    // Optional inline guest editing & link builder (only present if creator controls exist)
     const quickBox = document.getElementById("opening-quick-input");
     const quickInput = document.getElementById("opening-guest-input");
-
-    document.getElementById("inline-edit-guest-btn").addEventListener("click", () => {
-      quickBox.hidden = !quickBox.hidden;
-      if (!quickBox.hidden) {
-        quickInput.value = hasCustomGuestName ? currentGuestName : "";
-        quickInput.focus();
+    const inlineEditBtn = document.getElementById("inline-edit-guest-btn");
+    if (inlineEditBtn && quickBox && quickInput) {
+      inlineEditBtn.addEventListener("click", () => {
+        quickBox.hidden = !quickBox.hidden;
+        if (!quickBox.hidden) {
+          quickInput.value = hasCustomGuestName ? currentGuestName : "";
+          quickInput.focus();
+        }
+      });
+      quickInput.addEventListener("input", () => applyGuestName(quickInput.value, true));
+      const openingCopyBtn = document.getElementById("opening-copy-link-btn");
+      if (openingCopyBtn) {
+        openingCopyBtn.addEventListener("click", () => {
+          const url = buildInviteUrl(quickInput.value.trim());
+          copyText(url, "Đã sao chép link mời cá nhân hóa!");
+        });
       }
-    });
+      const doneEditBtn = document.getElementById("opening-done-edit-btn");
+      if (doneEditBtn) {
+        doneEditBtn.addEventListener("click", () => { quickBox.hidden = true; });
+      }
+    }
 
-    quickInput.addEventListener("input", () => {
-      applyGuestName(quickInput.value, true);
+    ["open-link-builder-btn", "footer-link-builder-btn", "desktop-link-builder-btn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", openLinkModal);
     });
-
-    document.getElementById("opening-copy-link-btn").addEventListener("click", () => {
-      const url = buildInviteUrl(quickInput.value.trim());
-      copyText(url, "Đã sao chép link mời cá nhân hóa!");
-    });
-
-    document.getElementById("opening-done-edit-btn").addEventListener("click", () => {
-      quickBox.hidden = true;
-    });
-
-    // Link builder modal buttons
-    document.getElementById("open-link-builder-btn").addEventListener("click", openLinkModal);
-    document.getElementById("footer-link-builder-btn").addEventListener("click", openLinkModal);
-    const desktopLinkBtn = document.getElementById("desktop-link-builder-btn");
-    if (desktopLinkBtn) desktopLinkBtn.addEventListener("click", openLinkModal);
 
     const linkGuestInput = document.getElementById("link-guest-input");
-    linkGuestInput.addEventListener("input", () => {
-      const val = linkGuestInput.value.trim();
-      document.getElementById("link-preview-name").textContent = val || cfg.couple.defaultGuestName;
-      document.getElementById("generated-url-output").value = buildInviteUrl(val);
-    });
-
-    document.getElementById("copy-invite-url-btn").addEventListener("click", () => {
-      const url = document.getElementById("generated-url-output").value;
-      copyText(url, "Đã sao chép đường dẫn thiệp mời!");
-    });
-
-    document.getElementById("apply-guest-name-btn").addEventListener("click", () => {
-      applyGuestName(linkGuestInput.value, true);
-      closeModal("link-modal");
-      showToast("Đã cập nhật tên khách mời trên thiệp!");
-    });
+    if (linkGuestInput) {
+      linkGuestInput.addEventListener("input", () => {
+        const val = linkGuestInput.value.trim();
+        document.getElementById("link-preview-name").textContent = val || cfg.couple.defaultGuestName;
+        document.getElementById("generated-url-output").value = buildInviteUrl(val);
+      });
+      const copyUrlBtn = document.getElementById("copy-invite-url-btn");
+      if (copyUrlBtn) {
+        copyUrlBtn.addEventListener("click", () => {
+          copyText(document.getElementById("generated-url-output").value, "Đã sao chép đường dẫn thiệp mời!");
+        });
+      }
+      const applyBtn = document.getElementById("apply-guest-name-btn");
+      if (applyBtn) {
+        applyBtn.addEventListener("click", () => {
+          applyGuestName(linkGuestInput.value, true);
+          closeModal("link-modal");
+          showToast("Đã cập nhật tên khách mời trên thiệp!");
+        });
+      }
+    }
 
     // Music toggle
     document.getElementById("toggle-music").addEventListener("click", toggleMusic);
@@ -770,9 +785,12 @@
     });
 
     ["qr-modal", "link-modal"].forEach((id) => {
-      document.getElementById(id).addEventListener("click", (e) => {
-        if (e.target.id === id) closeModal(id);
-      });
+      const m = document.getElementById(id);
+      if (m) {
+        m.addEventListener("click", (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      }
     });
 
     // Album & photo strip lightbox triggers
