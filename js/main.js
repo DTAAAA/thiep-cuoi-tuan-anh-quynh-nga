@@ -847,11 +847,11 @@
 
       // 4. Desktop sticky nav scroll-spy
       if (spySections.length) {
-        const marker = scrollY + 140;
+        const threshold = Math.min(280, window.innerHeight * 0.35);
         let activeId = spySections[0].id;
         for (let i = 0; i < spySections.length; i += 1) {
           const { id, sec } = spySections[i];
-          if (sec.offsetTop <= marker) {
+          if (sec.getBoundingClientRect().top <= threshold) {
             activeId = id;
           }
         }
