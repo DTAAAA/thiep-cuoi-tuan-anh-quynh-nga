@@ -2,17 +2,27 @@
   "use strict";
 
   const cfg = window.WEDDING_CONFIG || {};
-  const mode = document.body.dataset.creatorSide === "gai" ? "gai" : "trai";
   const DEFAULT_NAME = (cfg.couple && cfg.couple.defaultGuestName) || "Quý Khách cùng người thương";
-  const LINKS_KEY = mode === "gai" ? "wedding_created_links_nha_gai_2027" : "wedding_created_links_ta_qn_2027";
   const WISHES_KEY = "wedding_rsvp_wishes_ta_qn_2027";
+  const qsInit = new URLSearchParams(window.location.search);
+  let mode = ((qsInit.get("nha") || document.body.dataset.creatorSide || "trai").toLowerCase() === "gai") ? "gai" : "trai";
 
+  function linksKey() {
+    return mode === "gai" ? "wedding_created_links_nha_gai_2027" : "wedding_created_links_ta_qn_2027";
+  }
+
+  const sideTabs = document.querySelectorAll("[data-switch-side]");
+  const kickerEl = document.getElementById("creator-kicker");
+  const titleEl = document.getElementById("creator-title");
+  const subEl = document.getElementById("creator-sub");
   const nameInput = document.getElementById("guest-name-input");
+  const urlLabelEl = document.getElementById("generated-link-label");
   const previewEl = document.getElementById("preview-guest");
   const urlInput = document.getElementById("generated-link");
   const copyBtn = document.getElementById("copy-link-btn");
   const openBtn = document.getElementById("open-link-btn");
   const historyWrap = document.getElementById("history-wrap");
+  const historyTitleEl = document.getElementById("history-title");
   const historyList = document.getElementById("history-list");
   const clearBtn = document.getElementById("clear-history-btn");
   const toastEl = document.getElementById("toast");
@@ -94,19 +104,68 @@
     }
   }
 
+  // ---------- Unified Side Switch (Instant, Zero Reload) ----------
+  function applyModeUI() {
+    const isGai = mode === "gai";
+    document.body.dataset.creatorSide = mode;
+
+    sideTabs.forEach((tab) => {
+      const active = tab.dataset.switchSide === mode;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+
+    document.title = isGai
+      ? "Tạo Link Mời Nhà Gái — Quỳnh Nga & Tuấn Anh"
+      : "Tạo Link Mời Nhà Trai — Tuấn Anh & Quỳnh Nga";
+
+    if (kickerEl) {
+      kickerEl.textContent = isGai
+        ? "QUỲNH NGA ♥ TUẤN ANH • 10 - 11.01.2027"
+        : "TUẤN ANH ♥ QUỲNH NGA • 10 - 11.01.2027";
+    }
+    if (titleEl) {
+      titleEl.textContent = isGai ? "Tạo Link Mời Nhà Gái" : "Tạo Link Mời Nhà Trai";
+    }
+    if (subEl) {
+      subEl.innerHTML = isGai
+        ? "Thứ tự hiển thị: <strong>Nhà Gái → Nhà Trai</strong> (Lễ Vu Quy). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác."
+        : "Thứ tự hiển thị: <strong>Nhà Trai → Nhà Gái</strong> (Lễ Thành Hôn). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác.";
+    }
+    if (nameInput) {
+      nameInput.placeholder = isGai
+        ? "VD: Bạn Lan cùng người thương"
+        : "VD: Bạn Nam cùng người thương";
+    }
+    if (urlLabelEl) {
+      urlLabelEl.textContent = isGai
+        ? "Link thiệp gửi khách Nhà Gái (chỉ xem)"
+        : "Link thiệp gửi khách Nhà Trai (chỉ xem)";
+    }
+    if (historyTitleEl) {
+      historyTitleEl.textContent = isGai
+        ? "Link Nhà Gái đã tạo gần đây"
+        : "Link Nhà Trai đã tạo gần đây";
+    }
+
+    updatePreview();
+    renderHistory();
+  }
+
   // ---------- Link Generator ----------
   function addToHistory(name) {
     const trimmed = (name || "").trim();
     if (!trimmed) return;
-    const list = loadJson(LINKS_KEY).filter((item) => item.name !== trimmed);
+    const key = linksKey();
+    const list = loadJson(key).filter((item) => item.name !== trimmed);
     list.unshift({ name: trimmed, url: buildInviteUrl(trimmed) });
-    saveJson(LINKS_KEY, list.slice(0, 60));
+    saveJson(key, list.slice(0, 60));
     renderHistory();
   }
 
   function renderHistory() {
     if (!historyWrap || !historyList) return;
-    const list = loadJson(LINKS_KEY);
+    const list = loadJson(linksKey());
     if (!list.length) {
       historyWrap.hidden = true;
       return;
@@ -237,13 +296,23 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `xac-nhan-tham-du-tuan-anh-quynh-nga-${mode}.csv`;
+    a.download = `xac-nhan-tham-du-tuan-anh-quynh-nga.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
     showToast("Đã xuất file CSV thành công!");
   }
 
   // ---------- Wire Events ----------
+  sideTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const nextSide = tab.dataset.switchSide === "gai" ? "gai" : "trai";
+      if (nextSide === mode) return;
+      mode = nextSide;
+      applyModeUI();
+      showToast(mode === "gai" ? "Đã chuyển sang bản Nhà Gái (Cô dâu)" : "Đã chuyển sang bản Nhà Trai (Chú rể)");
+    });
+  });
+
   nameInput.addEventListener("input", updatePreview);
 
   copyBtn.addEventListener("click", () => {
@@ -262,15 +331,16 @@
     historyList.addEventListener("click", (e) => {
       const copyTarget = e.target.closest("[data-copy-idx]");
       if (copyTarget) {
-        const item = loadJson(LINKS_KEY)[Number(copyTarget.dataset.copyIdx)];
+        const item = loadJson(linksKey())[Number(copyTarget.dataset.copyIdx)];
         if (item) copyText(item.url, `Đã sao chép link mời cho "${item.name}"!`);
         return;
       }
       const delTarget = e.target.closest("[data-del-idx]");
       if (delTarget) {
-        const list = loadJson(LINKS_KEY);
+        const key = linksKey();
+        const list = loadJson(key);
         list.splice(Number(delTarget.dataset.delIdx), 1);
-        saveJson(LINKS_KEY, list);
+        saveJson(key, list);
         renderHistory();
       }
     });
@@ -278,7 +348,7 @@
 
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
-      saveJson(LINKS_KEY, []);
+      saveJson(linksKey(), []);
       renderHistory();
       showToast("Đã xóa danh sách lịch sử.");
     });
@@ -308,7 +378,6 @@
     rsvpExportBtn.addEventListener("click", exportCsv);
   }
 
-  updatePreview();
-  renderHistory();
+  applyModeUI();
   refreshRsvps();
 })();

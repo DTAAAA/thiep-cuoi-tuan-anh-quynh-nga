@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=20261229b" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229c" />
   <style>
     body { min-height: 100dvh; padding: 28px 16px 48px; }
     .creator-wrap { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
@@ -25,9 +25,11 @@
     .side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
     .side-tab {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 9px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      text-decoration: none; border: 1px solid rgba(140, 1, 1, 0.3); color: var(--burgundy); background: #fff;
+      padding: 10px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid rgba(140, 1, 1, 0.3); color: var(--burgundy); background: #fff;
+      cursor: pointer; transition: all 0.2s ease;
     }
+    .side-tab:hover { background: #fdf4f4; }
     .side-tab.is-active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
     .creator-kicker { margin: 0 0 4px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--taupe); text-transform: uppercase; }
     .creator-title { margin: 0 0 6px; text-align: center; font-family: var(--font-serif-display); font-size: 26px; font-weight: 700; color: var(--burgundy); }
@@ -82,15 +84,15 @@
 <body data-creator-side="gai">
   <div class="creator-wrap">
     <main class="creator-shell">
-      <nav class="side-tabs" aria-label="Chọn bản thiệp">
-        <a href="tao-link.html" class="side-tab">Bản Nhà Trai (Chú rể)</a>
-        <a href="tao-link-nha-gai.html" class="side-tab is-active">Bản Nhà Gái (Cô dâu)</a>
-      </nav>
+      <div class="side-tabs" role="tablist" aria-label="Chọn bản thiệp">
+        <button type="button" class="side-tab" data-switch-side="trai" aria-pressed="false">Bản Nhà Trai (Chú rể)</button>
+        <button type="button" class="side-tab is-active" data-switch-side="gai" aria-pressed="true">Bản Nhà Gái (Cô dâu)</button>
+      </div>
 
-      <p class="creator-kicker">Quỳnh Nga ♥ Tuấn Anh • 10 - 11.01.2027</p>
-      <h1 class="creator-title">Tạo Link Mời Nhà Gái</h1>
-      <p class="creator-sub">
-        Thứ tự hiển thị đã đảo sang: <strong>Nhà Gái → Nhà Trai</strong> (Lễ Vu Quy). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác.
+      <p id="creator-kicker" class="creator-kicker">QUỲNH NGA ♥ TUẤN ANH • 10 - 11.01.2027</p>
+      <h1 id="creator-title" class="creator-title">Tạo Link Mời Nhà Gái</h1>
+      <p id="creator-sub" class="creator-sub">
+        Thứ tự hiển thị: <strong>Nhà Gái → Nhà Trai</strong> (Lễ Vu Quy). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác.
       </p>
 
       <label for="guest-name-input" class="creator-label">Nhập tên / tiêu đề người được mời</label>
@@ -102,7 +104,7 @@
         <div class="preview-dotted"></div>
       </div>
 
-      <label for="generated-link" class="creator-label">Link thiệp gửi khách Nhà Gái (chỉ xem)</label>
+      <label id="generated-link-label" for="generated-link" class="creator-label">Link thiệp gửi khách Nhà Gái (chỉ xem)</label>
       <input type="text" id="generated-link" class="creator-input creator-url-input" readonly />
 
       <div class="creator-actions">
@@ -111,12 +113,12 @@
       </div>
 
       <p class="creator-note">
-        <strong>Lưu ý riêng tư:</strong> Chỉ cô dâu &amp; chú rể giữ đường dẫn <code>tao-link.html</code> và <code>tao-link-nha-gai.html</code>. Không gửi 2 đường dẫn quản lý này cho khách.
+        <strong>Lưu ý riêng tư:</strong> Chỉ cô dâu &amp; chú rể giữ đường dẫn quản lý này. Khi gửi cho khách, chỉ gửi link tạo ở ô phía trên.
       </p>
 
       <section id="history-wrap" class="history-wrap" hidden>
         <div class="history-head">
-          <h2 class="history-title">Link Nhà Gái đã tạo gần đây</h2>
+          <h2 id="history-title" class="history-title">Link Nhà Gái đã tạo gần đây</h2>
           <button type="button" id="clear-history-btn" class="history-clear">Xóa hết</button>
         </div>
         <ul id="history-list" class="history-list"></ul>
@@ -149,7 +151,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261229b"></script>
-  <script src="js/creator.js?v=20261229b"></script>
+  <script src="js/config.js?v=20261229c"></script>
+  <script src="js/creator.js?v=20261229c"></script>
 </body>
 </html>
