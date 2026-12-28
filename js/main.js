@@ -14,22 +14,19 @@
   let lightboxIndex = 0;
   let toastTimer = null;
 
-  // ---------- Audio Manager (MP3 override -> YouTube "Váy Cưới" -> Web Audio Piano fallback) ----------
+  // ---------- Audio Manager (Native HTML5 <audio> "Váy Cưới" -> Web Audio Piano fallback on error) ----------
   const musicCfg = cfg.music || {
     title: "Váy Cưới - Kai Đinh x ERIK",
     shortTitle: "Váy Cưới",
-    youtubeVideoId: "",
-    fallbackYoutubeId: "",
-    customMusicUrl: cfg.customMusicUrl || ""
+    audioUrl: "assets/audio/vay-cuoi.mp3?v=20261229d",
+    customMusicUrl: cfg.customMusicUrl || "assets/audio/vay-cuoi.mp3?v=20261229d"
   };
 
   const musicState = {
     playing: false,
-    mode: "none", // "mp3" | "youtube" | "piano"
-    pendingPlay: false,
-    ytReady: false,
-    ytPlayer: null,
-    ytTriedFallback: false,
+    mode: "none", // "mp3" | "piano"
+    audioReady: false,
+    audioListenersBound: false,
     ctx: null,
     audioEl: null,
     chordTimer: null,
@@ -37,7 +34,7 @@
     chordIdx: 0
   };
 
-  // Soft romantic fallback piano arpeggios
+  // Soft romantic fallback piano arpeggios (used only if MP3 fails to load)
   const CHORD_PROGRESSION = [
     [261.63, 329.63, 392.0, 493.88],
     [220.0, 261.63, 329.63, 392.0],
@@ -149,19 +146,6 @@
     }
   }
 
-  let playCheckTimer = null;
-
-  function sendYTCommand(func, args = []) {
-    const iframe = document.getElementById("yt-player");
-    if (!iframe || !iframe.contentWindow) return;
-    try {
-      iframe.contentWindow.postMessage(
-        JSON.stringify({ event: "command", func, args }),
-        "https://www.youtube.com"
-      );
-    } catch (_err) {}
-  }
-
   function updateMusicLabelHint(fullText, shortText) {
     const btn = document.getElementById("toggle-music");
     const label = document.getElementById("music-track-label");
@@ -178,180 +162,120 @@
     }
   }
 
-  function scheduleHonestPlaybackCheck() {
-    window.clearTimeout(playCheckTimer);
-    playCheckTimer = window.setTimeout(() => {
-      if (musicState.mode !== "youtube" || !musicState.playing) return;
-      if (!musicState.ytPlayer || !musicState.ytReady || typeof musicState.ytPlayer.getPlayerState !== "function") return;
-      const st = musicState.ytPlayer.getPlayerState();
-      // 1 = PLAYING, 3 = BUFFERING
-      if (st !== 1 && st !== 3) {
-        musicState.playing = false;
-        stopNoteSpawner();
-        updateMusicLabelHint("Bấm để nghe • Váy Cưới", "Bấm nghe nhạc");
-      }
-    }, 2200);
+  function getConfiguredAudioUrl() {
+    return musicCfg.audioUrl || musicCfg.customMusicUrl || cfg.customMusicUrl || "";
   }
 
-  function initYouTubePlayer() {
-    if (musicCfg.customMusicUrl || cfg.customMusicUrl || !musicCfg.youtubeVideoId) return;
+  function initAudioPlayer() {
+    const mp3Url = getConfiguredAudioUrl();
+    let audioEl = musicState.audioEl || document.getElementById("bg-audio");
 
-    // Ensure pre-rendered iframe matches configured videoId and includes origin when on http(s)
-    const iframe = document.getElementById("yt-player");
-    if (iframe && iframe.tagName === "IFRAME") {
-      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
-      const expectedBase = `https://www.youtube.com/embed/${musicCfg.youtubeVideoId}`;
-      const currentSrc = iframe.getAttribute("src") || "";
-      if (!currentSrc.startsWith(expectedBase) || (isHttp && !currentSrc.includes("origin="))) {
-        const params = new URLSearchParams({
-          enablejsapi: "1",
-          playsinline: "1",
-          rel: "0",
-          controls: "1",
-          loop: "1",
-          playlist: musicCfg.youtubeVideoId
-        });
-        if (isHttp) params.set("origin", window.location.origin);
-        iframe.src = `${expectedBase}?${params.toString()}`;
+    if (!audioEl && mp3Url) {
+      audioEl = new Audio(mp3Url);
+      audioEl.id = "bg-audio";
+      audioEl.preload = "auto";
+    }
+
+    if (!audioEl) return null;
+
+    audioEl.loop = true;
+    audioEl.volume = 0.7;
+    audioEl.setAttribute("playsinline", "");
+
+    if (mp3Url) {
+      const sourceEl = audioEl.querySelector("source");
+      const currentAttrSrc = sourceEl ? (sourceEl.getAttribute("src") || "") : (audioEl.getAttribute("src") || "");
+      if (currentAttrSrc !== mp3Url) {
+        if (sourceEl) {
+          sourceEl.setAttribute("src", mp3Url);
+        } else {
+          audioEl.src = mp3Url;
+        }
+        audioEl.load();
       }
     }
 
-    if (window.YT && window.YT.Player) {
-      createYTPlayerInstance();
-      return;
-    }
-    window.onYouTubeIframeAPIReady = () => createYTPlayerInstance();
-    if (!document.getElementById("yt-iframe-api-script")) {
-      const tag = document.createElement("script");
-      tag.id = "yt-iframe-api-script";
-      tag.src = "https://www.youtube.com/iframe_api";
-      tag.async = true;
-      document.head.appendChild(tag);
-    }
-  }
+    if (!musicState.audioListenersBound) {
+      const handlePlaying = () => {
+        musicState.mode = "mp3";
+        musicState.playing = true;
+        updateMusicUI();
+        startNoteSpawner();
+      };
 
-  function createYTPlayerInstance() {
-    const host = document.getElementById("yt-player");
-    if (!host || musicState.ytPlayer) return;
-
-    try {
-      musicState.ytPlayer = new window.YT.Player("yt-player", {
-        events: {
-          onReady: () => {
-            musicState.ytReady = true;
-            if (musicState.pendingPlay) {
-              musicState.pendingPlay = false;
-              playYouTubeNow();
-            }
-          },
-          onStateChange: (event) => {
-            if (!window.YT || !window.YT.PlayerState) return;
-            if (event.data === window.YT.PlayerState.PLAYING) {
-              window.clearTimeout(playCheckTimer);
-              musicState.mode = "youtube";
-              musicState.playing = true;
-              updateMusicUI();
-              startNoteSpawner();
-            } else if (event.data === window.YT.PlayerState.PAUSED) {
-              if (musicState.mode === "youtube") {
-                musicState.playing = false;
-                updateMusicUI();
-                stopNoteSpawner();
-              }
-            } else if (event.data === window.YT.PlayerState.ENDED) {
-              if (musicState.playing && musicState.ytPlayer) {
-                musicState.ytPlayer.seekTo(0, true);
-                musicState.ytPlayer.playVideo();
-              }
-            }
-          },
-          onError: () => {
-            window.clearTimeout(playCheckTimer);
-            if (!musicState.ytTriedFallback && musicCfg.fallbackYoutubeId && musicState.ytPlayer) {
-              musicState.ytTriedFallback = true;
-              musicState.ytPlayer.loadVideoById(musicCfg.fallbackYoutubeId);
-              if (musicState.playing || musicState.pendingPlay) {
-                musicState.pendingPlay = false;
-                musicState.ytPlayer.unMute();
-                musicState.ytPlayer.setVolume(80);
-                musicState.ytPlayer.playVideo();
-              }
-            } else if (musicState.playing || musicState.pendingPlay) {
-              musicState.pendingPlay = false;
-              startPianoFallback();
-            }
-          }
+      audioEl.addEventListener("play", handlePlaying);
+      audioEl.addEventListener("playing", handlePlaying);
+      audioEl.addEventListener("pause", () => {
+        if (musicState.mode === "mp3") {
+          musicState.playing = false;
+          updateMusicUI();
+          stopNoteSpawner();
         }
       });
-    } catch (_err) {
-      if (musicState.pendingPlay) {
-        musicState.pendingPlay = false;
-        startPianoFallback();
-      }
-    }
-  }
+      audioEl.addEventListener("error", () => {
+        if (musicState.playing && audioEl.error) {
+          console.warn("Audio element failed to load MP3, falling back to piano:", audioEl.error);
+          startPianoFallback();
+        }
+      });
 
-  function playYouTubeNow() {
-    musicState.mode = "youtube";
-    musicState.playing = true;
-    updateMusicUI();
-    startNoteSpawner();
+      musicState.audioListenersBound = true;
+    }
 
-    if (!musicState.ytPlayer || !musicState.ytReady) {
-      musicState.pendingPlay = true;
-      // Fire synchronously inside the user gesture via postMessage in case iframe already loaded
-      sendYTCommand("unMute");
-      sendYTCommand("setVolume", [80]);
-      sendYTCommand("playVideo");
-      scheduleHonestPlaybackCheck();
-      return;
-    }
-    try {
-      musicState.ytPlayer.unMute();
-      musicState.ytPlayer.setVolume(80);
-      musicState.ytPlayer.playVideo();
-      scheduleHonestPlaybackCheck();
-    } catch (_err) {
-      startPianoFallback();
-    }
+    musicState.audioEl = audioEl;
+    musicState.audioReady = true;
+    return audioEl;
   }
 
   // Expose read-only music diagnostic status
   window.__getMusicStatus = () => {
-    const p = musicState.ytPlayer;
+    const a = musicState.audioEl;
     return {
       playing: musicState.playing,
       mode: musicState.mode,
-      ytReady: musicState.ytReady,
-      videoId: musicCfg.youtubeVideoId,
-      playerState: p && musicState.ytReady && typeof p.getPlayerState === "function" ? p.getPlayerState() : null,
-      videoData: p && musicState.ytReady && typeof p.getVideoData === "function" ? p.getVideoData() : null
+      src: a ? (a.currentSrc || a.src) : null,
+      paused: a ? a.paused : null,
+      readyState: a ? a.readyState : null,
+      currentTime: a ? a.currentTime : null,
+      duration: a && Number.isFinite(a.duration) ? a.duration : null,
+      error: a && a.error ? a.error.code : null
     };
   };
 
   function startMusic() {
-    const mp3Url = musicCfg.customMusicUrl || cfg.customMusicUrl;
-    if (mp3Url) {
-      if (!musicState.audioEl) {
-        musicState.audioEl = new Audio(mp3Url);
-        musicState.audioEl.loop = true;
-        musicState.audioEl.volume = 0.6;
-      }
+    const audioEl = initAudioPlayer();
+    if (audioEl && getConfiguredAudioUrl()) {
       musicState.mode = "mp3";
       musicState.playing = true;
       updateMusicUI();
       startNoteSpawner();
-      musicState.audioEl.play().catch(() => {
-        musicState.playing = false;
-        updateMusicUI();
-        stopNoteSpawner();
-      });
-      return;
-    }
 
-    if (musicCfg.youtubeVideoId) {
-      initYouTubePlayer();
-      playYouTubeNow();
+      let playPromise;
+      try {
+        // Must be called synchronously inside the click/tap gesture for iOS Safari/Zalo/Messenger
+        playPromise = audioEl.play();
+      } catch (_err) {
+        if (audioEl.error) {
+          startPianoFallback();
+        } else {
+          musicState.playing = false;
+          stopNoteSpawner();
+          updateMusicLabelHint("Bấm để nghe • Váy Cưới", "Bấm nghe nhạc");
+        }
+        return;
+      }
+
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (audioEl.error) {
+            startPianoFallback();
+          } else {
+            musicState.playing = false;
+            stopNoteSpawner();
+            updateMusicLabelHint("Bấm để nghe • Váy Cưới", "Bấm nghe nhạc");
+          }
+        });
+      }
       return;
     }
 
@@ -359,23 +283,16 @@
   }
 
   function stopMusic() {
-    window.clearTimeout(playCheckTimer);
     musicState.playing = false;
-    musicState.pendingPlay = false;
-    updateMusicUI();
-    stopNoteSpawner();
     if (musicState.audioEl) {
       musicState.audioEl.pause();
-    }
-    if (musicState.ytPlayer && musicState.ytReady && typeof musicState.ytPlayer.pauseVideo === "function") {
-      try { musicState.ytPlayer.pauseVideo(); } catch (_err) {}
-    } else {
-      sendYTCommand("pauseVideo");
     }
     if (musicState.chordTimer) {
       window.clearTimeout(musicState.chordTimer);
       musicState.chordTimer = null;
     }
+    updateMusicUI();
+    stopNoteSpawner();
   }
 
   function toggleMusic() {
@@ -1000,6 +917,6 @@
   // ---------- Init ----------
   populateConfig();
   startCountdown();
-  initYouTubePlayer();
+  initAudioPlayer();
   wireEvents();
 })();

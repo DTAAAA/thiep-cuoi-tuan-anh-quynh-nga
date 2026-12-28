@@ -122,10 +122,9 @@ window.WEDDING_CONFIG = {
   music: {
     title: "Váy Cưới - Kai Đinh x ERIK",
     shortTitle: "Váy Cưới",
-    youtubeVideoId: "hSxQln8dIQQ",
-    fallbackYoutubeId: "",
-    customMusicUrl: ""
+    audioUrl: "assets/audio/vay-cuoi.mp3?v=20261229d",
+    customMusicUrl: "assets/audio/vay-cuoi.mp3?v=20261229d"
   },
-  customMusicUrl: "",
+  customMusicUrl: "assets/audio/vay-cuoi.mp3?v=20261229d",
   rsvpWebhookUrl: ""
 };
