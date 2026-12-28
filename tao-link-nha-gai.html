@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Link Mời Nhà Gái — Quỳnh Nga &amp; Tuấn Anh</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229b" />
+  <style>
+    body { min-height: 100dvh; padding: 28px 16px 48px; }
+    .creator-wrap { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .creator-shell {
+      width: 100%; padding: 30px 26px 26px; border-radius: 18px;
+      background-color: var(--paper-main);
+      background-image: radial-gradient(rgba(160, 128, 92, 0.08) 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+      border: 1px solid rgba(144, 112, 83, 0.32);
+      outline: 1px solid rgba(144, 112, 83, 0.14);
+      outline-offset: -9px;
+      box-shadow: 0 22px 54px rgba(48, 34, 18, 0.14);
+    }
+    .side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .side-tab {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      text-decoration: none; border: 1px solid rgba(140, 1, 1, 0.3); color: var(--burgundy); background: #fff;
+    }
+    .side-tab.is-active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .creator-kicker { margin: 0 0 4px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--taupe); text-transform: uppercase; }
+    .creator-title { margin: 0 0 6px; text-align: center; font-family: var(--font-serif-display); font-size: 26px; font-weight: 700; color: var(--burgundy); }
+    .creator-sub { margin: 0 0 18px; text-align: center; font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+    .creator-label { display: block; margin: 12px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+    .creator-input { width: 100%; padding: 12px 14px; border: 1px solid #d5cab8; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14.5px; }
+    .creator-input:focus { outline: none; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(140, 1, 1, 0.09); }
+    .creator-preview { margin-top: 14px; padding: 16px 14px 18px; border-radius: 12px; background: var(--paper-opening); border: 1px dashed rgba(144, 112, 83, 0.55); text-align: center; }
+    .preview-kicker { margin: 0 0 6px; font-family: var(--font-serif-lux); font-size: 16px; font-weight: 600; letter-spacing: 0.08em; color: var(--taupe); text-transform: uppercase; }
+    .preview-guest-name { display: inline-block; min-height: 44px; padding: 0 10px; font-family: var(--font-script); font-size: clamp(28px, 6.5vw, 38px); line-height: 1.32; color: var(--crimson); word-break: break-word; }
+    .preview-dotted { max-width: 300px; margin: 0 auto; border-top: 1px dotted var(--taupe); }
+    .creator-url-input { font-size: 12.5px; color: var(--ink-soft); background: #faf7f0; }
+    .creator-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .creator-btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--burgundy); font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; }
+    .creator-btn-primary { background: var(--burgundy); color: #fff; }
+    .creator-btn-primary:hover { background: #6f0101; }
+    .creator-btn-outline { background: #fff; color: var(--burgundy); }
+    .creator-btn-outline:hover { background: #fdf4f4; }
+    .creator-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(140, 1, 1, 0.05); font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+    .history-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+    .history-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .history-title { margin: 0; font-family: var(--font-serif-display); font-size: 18px; color: var(--burgundy); }
+    .history-clear { border: none; background: transparent; color: var(--taupe); font-size: 12px; cursor: pointer; text-decoration: underline; }
+    .history-list, .rsvp-entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .rsvp-entry-list { max-height: 440px; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--border-light); }
+    .history-name { font-size: 13px; font-weight: 600; color: var(--ink); word-break: break-word; }
+    .history-item-btns, .rsvp-entry-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mini-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(140, 1, 1, 0.35); background: #fff; color: var(--burgundy); font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .mini-btn:hover { background: var(--burgundy); color: #fff; }
+    .mini-btn-del { border-color: rgba(144, 112, 83, 0.4); color: #776d61; }
+    .mini-btn-del:hover { background: #776d61; color: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card { padding: 10px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--border-light); text-align: center; }
+    .stat-num { display: block; font-size: 20px; font-weight: 700; color: var(--burgundy); line-height: 1.2; }
+    .stat-lbl { display: block; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+    .rsvp-entry-item { padding: 12px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--border-light); border-left: 3px solid var(--burgundy); }
+    .rsvp-entry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .rsvp-entry-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-right: 6px; }
+    .rsvp-side-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #f2ece1; color: var(--taupe); font-weight: 600; }
+    .rsvp-entry-wish { margin: 6px 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+    .rsvp-no-wish { font-style: italic; color: #8c8378; }
+    .rsvp-entry-time { font-size: 11px; color: #8c8378; }
+    .rsvp-empty { margin: 14px 0 6px; text-align: center; font-size: 13px; color: var(--taupe); font-style: italic; }
+    .rsvp-sync-note { margin: 12px 0 0; font-size: 11.5px; color: #756b5e; line-height: 1.45; }
+    @media (max-width: 520px) {
+      .creator-shell { padding: 24px 16px 22px; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body data-creator-side="gai">
+  <div class="creator-wrap">
+    <main class="creator-shell">
+      <nav class="side-tabs" aria-label="Chọn bản thiệp">
+        <a href="tao-link.html" class="side-tab">Bản Nhà Trai (Chú rể)</a>
+        <a href="tao-link-nha-gai.html" class="side-tab is-active">Bản Nhà Gái (Cô dâu)</a>
+      </nav>
+
+      <p class="creator-kicker">Quỳnh Nga ♥ Tuấn Anh • 10 - 11.01.2027</p>
+      <h1 class="creator-title">Tạo Link Mời Nhà Gái</h1>
+      <p class="creator-sub">
+        Thứ tự hiển thị đã đảo sang: <strong>Nhà Gái → Nhà Trai</strong> (Lễ Vu Quy). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác.
+      </p>
+
+      <label for="guest-name-input" class="creator-label">Nhập tên / tiêu đề người được mời</label>
+      <input type="text" id="guest-name-input" class="creator-input" placeholder="VD: Bạn Lan cùng người thương" maxlength="70" autocomplete="off" />
+
+      <div class="creator-preview" aria-live="polite">
+        <p class="preview-kicker">TRÂN TRỌNG KÍNH MỜI !</p>
+        <span id="preview-guest" class="preview-guest-name">Quý Khách cùng người thương</span>
+        <div class="preview-dotted"></div>
+      </div>
+
+      <label for="generated-link" class="creator-label">Link thiệp gửi khách Nhà Gái (chỉ xem)</label>
+      <input type="text" id="generated-link" class="creator-input creator-url-input" readonly />
+
+      <div class="creator-actions">
+        <button type="button" id="copy-link-btn" class="creator-btn creator-btn-primary">Sao chép link mời</button>
+        <a id="open-link-btn" href="./?nha=gai" target="_blank" rel="noopener noreferrer" class="creator-btn creator-btn-outline">Mở xem thiệp</a>
+      </div>
+
+      <p class="creator-note">
+        <strong>Lưu ý riêng tư:</strong> Chỉ cô dâu &amp; chú rể giữ đường dẫn <code>tao-link.html</code> và <code>tao-link-nha-gai.html</code>. Không gửi 2 đường dẫn quản lý này cho khách.
+      </p>
+
+      <section id="history-wrap" class="history-wrap" hidden>
+        <div class="history-head">
+          <h2 class="history-title">Link Nhà Gái đã tạo gần đây</h2>
+          <button type="button" id="clear-history-btn" class="history-clear">Xóa hết</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </main>
+
+    <!-- PRIVATE RSVP & WISHES VIEWER (ONLY FOR BRIDE & GROOM) -->
+    <section class="creator-shell" aria-label="Xác nhận tham dự và lời chúc">
+      <div class="history-head">
+        <h2 class="history-title">Xác nhận &amp; Lời chúc (Chỉ Dâu Rể xem)</h2>
+        <div class="history-item-btns">
+          <button type="button" id="rsvp-refresh-btn" class="mini-btn">Làm mới</button>
+          <button type="button" id="rsvp-export-btn" class="mini-btn">Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-num" id="stat-total">0</span><span class="stat-lbl">Tổng số</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-trai">0</span><span class="stat-lbl">Nhà trai</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-gai">0</span><span class="stat-lbl">Nhà gái</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-both">0</span><span class="stat-lbl">Cả 2 nhà</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-no">0</span><span class="stat-lbl">Báo vắng</span></div>
+      </div>
+
+      <p id="creator-rsvp-empty" class="rsvp-empty" hidden>Chưa có lời chúc hay xác nhận tham dự nào.</p>
+      <ul id="creator-rsvp-list" class="rsvp-entry-list"></ul>
+      <p id="rsvp-sync-note" class="rsvp-sync-note"></p>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js?v=20261229b"></script>
+  <script src="js/creator.js?v=20261229b"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@
   const STORAGE_KEY_WISHES = "wedding_rsvp_wishes_ta_qn_2027";
   const qs = new URLSearchParams(window.location.search);
   const initialGuest = (qs.get("Ten") || qs.get("ten") || "").trim();
+  const isBrideVersion = (qs.get("nha") || qs.get("side") || "").toLowerCase() === "gai";
 
   let currentGuestName = initialGuest || cfg.couple.defaultGuestName;
   let hasCustomGuestName = Boolean(initialGuest);
@@ -455,6 +456,67 @@
   }
 
   // ---------- Populate Static & Dynamic Sections ----------
+  function applyBrideVersionLayout() {
+    if (!isBrideVersion) return;
+
+    document.title = `Thiệp Mời Cưới — ${cfg.couple.brideShort} & ${cfg.couple.groomShort} (${cfg.couple.weddingDateDisplay})`;
+
+    const noticeHeading = document.querySelector("#section-families .section-heading-burgundy");
+    if (noticeHeading) noticeHeading.innerHTML = "TRÂN TRỌNG THÔNG BÁO <br />LỄ VU QUY";
+
+    // Hero & Nav & Signature & Footer names
+    const heroGroom = document.getElementById("hero-groom-name");
+    const heroBride = document.getElementById("hero-bride-name");
+    if (heroGroom && heroBride) {
+      heroGroom.textContent = cfg.couple.brideShort;
+      heroBride.textContent = cfg.couple.groomShort;
+    }
+
+    const navBrand = document.querySelector(".desktop-nav-brand");
+    if (navBrand) navBrand.innerHTML = `${cfg.couple.brideShort} <span class="footer-heart">♥</span> ${cfg.couple.groomShort}`;
+
+    const tySign = document.querySelector(".thankyou-sign");
+    if (tySign) tySign.textContent = `— ${cfg.couple.brideShort} & ${cfg.couple.groomShort} —`;
+
+    const footerCouple = document.querySelector(".footer-couple");
+    if (footerCouple) footerCouple.innerHTML = `${cfg.couple.brideShort} <span class="footer-heart">♥</span> ${cfg.couple.groomShort} • ${cfg.couple.weddingDateDisplay}`;
+
+    // Swap 2-column Families Grid (NHÀ GÁI left | NHÀ TRAI right)
+    const famGrid = document.querySelector(".families-grid");
+    if (famGrid && famGrid.children.length === 2) {
+      famGrid.appendChild(famGrid.children[0]);
+    }
+
+    // Swap Couple Heart Row (Cô Dâu left | Chú Rể right)
+    const heartRow = document.querySelector(".couple-heart-row");
+    if (heartRow && heartRow.children.length === 3) {
+      const first = heartRow.children[0];
+      const heart = heartRow.children[1];
+      const last = heartRow.children[2];
+      heartRow.appendChild(last);
+      heartRow.appendChild(heart);
+      heartRow.appendChild(first);
+    }
+
+    // Swap Events Dual Grid (NHÀ GÁI left/top | NHÀ TRAI right/bottom)
+    const eventsGrid = document.querySelector(".events-dual-grid");
+    const groomCol = document.querySelector(".events-side-groom");
+    const brideCol = document.querySelector(".events-side-bride");
+    const divider = document.querySelector(".mobile-only-divider");
+    if (eventsGrid && groomCol && brideCol) {
+      eventsGrid.innerHTML = "";
+      eventsGrid.appendChild(brideCol);
+      if (divider) eventsGrid.appendChild(divider);
+      eventsGrid.appendChild(groomCol);
+    }
+
+    // Swap Gifts Grid (Nhà gái left | Nhà trai right)
+    const giftsGrid = document.querySelector(".gifts-grid");
+    if (giftsGrid && giftsGrid.children.length === 2) {
+      giftsGrid.appendChild(giftsGrid.children[0]);
+    }
+  }
+
   function populateConfig() {
     document.getElementById("opening-date").textContent = cfg.couple.weddingDateDisplay;
     document.getElementById("hero-groom-name").textContent = cfg.couple.groomShort;
@@ -480,7 +542,7 @@
     renderVenues();
     renderCalendar();
     renderAlbum();
-    renderWishes();
+    applyBrideVersionLayout();
 
     applyGuestName(initialGuest, true);
   }
@@ -519,7 +581,9 @@
     const container = document.getElementById("venues-container");
     if (!container) return;
 
-    const venues = [cfg.families.nhaTrai, cfg.families.nhaGai];
+    const venues = isBrideVersion
+      ? [cfg.families.nhaGai, cfg.families.nhaTrai]
+      : [cfg.families.nhaTrai, cfg.families.nhaGai];
     container.innerHTML = venues.map((v) => `
       <article class="venue-card reveal">
         <h3 class="venue-heading">${v.venueHeading}</h3>
@@ -628,37 +692,14 @@
     const list = loadWishes();
     list.unshift(entry);
     try {
-      localStorage.setItem(STORAGE_KEY_WISHES, JSON.stringify(list.slice(0, 30)));
+      localStorage.setItem(STORAGE_KEY_WISHES, JSON.stringify(list.slice(0, 200)));
     } catch (_err) {
       // Storage full/disabled
     }
   }
 
   function renderWishes() {
-    const box = document.getElementById("wishes-container");
-    const listEl = document.getElementById("wishes-list");
-    if (!box || !listEl) return;
-
-    const wishes = loadWishes();
-    if (!wishes.length) {
-      box.hidden = true;
-      return;
-    }
-
-    box.hidden = false;
-    listEl.innerHTML = wishes.map((item) => {
-      const safeName = escapeHtml(item.name);
-      const safeBadge = escapeHtml(item.attendance);
-      const safeWish = item.wish ? `<p class="wish-text">${escapeHtml(item.wish)}</p>` : "";
-      return `
-        <li class="wish-item">
-          <div class="wish-meta">
-            <span class="wish-author">${safeName}</span>
-            <span class="wish-badge">${safeBadge}</span>
-          </div>
-          ${safeWish}
-        </li>`;
-    }).join("");
+    // Intentionally hidden on guest-facing invitation (only visible on private creator pages)
   }
 
   function escapeHtml(str) {

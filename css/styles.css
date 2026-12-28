@@ -1556,7 +1556,7 @@ textarea {
   height: 100%;
 }
 
-/* YouTube in-viewport background player host (prevents browser throttling) */
+/* YouTube in-viewport background player host (prevents browser throttling & ghost lyrics) */
 .yt-music-host {
   position: fixed;
   left: 16px;
@@ -1565,6 +1565,7 @@ textarea {
   height: 112px;
   z-index: -1;
   opacity: 0.01;
+  clip-path: inset(100%);
   pointer-events: none;
   overflow: hidden;
   border-radius: 12px;
@@ -1575,6 +1576,7 @@ textarea {
 .yt-music-host.is-expanded {
   z-index: 910;
   opacity: 1;
+  clip-path: none;
   pointer-events: auto;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
 }

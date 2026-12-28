@@ -3,475 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tạo Link Mời Cá Nhân Hóa — Tuấn Anh &amp; Quỳnh Nga</title>
+  <title>Tạo Link Mời Nhà Trai — Tuấn Anh &amp; Quỳnh Nga</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229b" />
   <style>
-    body {
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-
+    body { min-height: 100dvh; padding: 28px 16px 48px; }
+    .creator-wrap { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
     .creator-shell {
-      width: 100%;
-      max-width: 560px;
-      padding: 34px 28px 30px;
-      border-radius: 18px;
+      width: 100%; padding: 30px 26px 26px; border-radius: 18px;
       background-color: var(--paper-main);
-      background-image:
-        radial-gradient(rgba(160, 128, 92, 0.08) 0.7px, transparent 0.7px);
+      background-image: radial-gradient(rgba(160, 128, 92, 0.08) 0.7px, transparent 0.7px);
       background-size: 18px 18px;
       border: 1px solid rgba(144, 112, 83, 0.32);
       outline: 1px solid rgba(144, 112, 83, 0.14);
       outline-offset: -9px;
       box-shadow: 0 22px 54px rgba(48, 34, 18, 0.14);
     }
-
-    .creator-kicker {
-      margin: 0 0 6px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      color: var(--taupe);
-      text-transform: uppercase;
+    .side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .side-tab {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      text-decoration: none; border: 1px solid rgba(140, 1, 1, 0.3); color: var(--burgundy); background: #fff;
     }
-
-    .creator-title {
-      margin: 0 0 6px;
-      text-align: center;
-      font-family: var(--font-serif-display);
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--burgundy);
-    }
-
-    .creator-sub {
-      margin: 0 0 22px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--ink-soft);
-      line-height: 1.55;
-    }
-
-    .creator-label {
-      display: block;
-      margin: 14px 0 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-soft);
-    }
-
-    .creator-input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d5cab8;
-      border-radius: 8px;
-      background: #fff;
-      color: var(--ink);
-      font-size: 14.5px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .creator-input:focus {
-      outline: none;
-      border-color: var(--burgundy);
-      box-shadow: 0 0 0 3px rgba(140, 1, 1, 0.09);
-    }
-
-    .creator-preview {
-      margin-top: 16px;
-      padding: 18px 16px 20px;
-      border-radius: 12px;
-      background: var(--paper-opening);
-      border: 1px dashed rgba(144, 112, 83, 0.55);
-      text-align: center;
-    }
-
-    .preview-kicker {
-      margin: 0 0 8px;
-      font-family: var(--font-serif-lux);
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--taupe);
-      text-transform: uppercase;
-    }
-
-    .preview-guest-name {
-      display: inline-block;
-      min-height: 46px;
-      padding: 0 12px;
-      font-family: var(--font-script);
-      font-size: clamp(28px, 7vw, 38px);
-      line-height: 1.32;
-      color: var(--crimson);
-      word-break: break-word;
-    }
-
-    .preview-dotted {
-      max-width: 300px;
-      margin: 0 auto;
-      border-top: 1px dotted var(--taupe);
-    }
-
-    .creator-url-input {
-      font-size: 12.5px;
-      color: var(--ink-soft);
-      background: #faf7f0;
-    }
-
-    .creator-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .creator-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 11px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--burgundy);
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .creator-btn-primary {
-      background: var(--burgundy);
-      color: #fff;
-    }
-
-    .creator-btn-primary:hover {
-      background: #6f0101;
-    }
-
-    .creator-btn-outline {
-      background: #fff;
-      color: var(--burgundy);
-    }
-
-    .creator-btn-outline:hover {
-      background: #fdf4f4;
-    }
-
-    .creator-note {
-      margin: 14px 0 0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(140, 1, 1, 0.05);
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--ink-soft);
-    }
-
-    .history-wrap {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-light);
-    }
-
-    .history-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .history-title {
-      margin: 0;
-      font-family: var(--font-serif-display);
-      font-size: 17px;
-      color: var(--burgundy);
-    }
-
-    .history-clear {
-      border: none;
-      background: transparent;
-      color: var(--taupe);
-      font-size: 12px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .history-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-light);
-    }
-
-    .history-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-      word-break: break-word;
-    }
-
-    .history-item-btns {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(140, 1, 1, 0.35);
-      background: #fff;
-      color: var(--burgundy);
-      font-size: 11.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .mini-btn:hover {
-      background: var(--burgundy);
-      color: #fff;
-    }
-
-    .mini-btn-del {
-      border-color: rgba(144, 112, 83, 0.4);
-      color: #776d61;
-    }
-
-    .mini-btn-del:hover {
-      background: #776d61;
-      color: #fff;
-    }
-
-    @media (max-width: 480px) {
-      .creator-shell {
-        padding: 28px 18px 24px;
-      }
-      .creator-title {
-        font-size: 24px;
-      }
+    .side-tab.is-active { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .creator-kicker { margin: 0 0 4px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--taupe); text-transform: uppercase; }
+    .creator-title { margin: 0 0 6px; text-align: center; font-family: var(--font-serif-display); font-size: 26px; font-weight: 700; color: var(--burgundy); }
+    .creator-sub { margin: 0 0 18px; text-align: center; font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+    .creator-label { display: block; margin: 12px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+    .creator-input { width: 100%; padding: 12px 14px; border: 1px solid #d5cab8; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14.5px; }
+    .creator-input:focus { outline: none; border-color: var(--burgundy); box-shadow: 0 0 0 3px rgba(140, 1, 1, 0.09); }
+    .creator-preview { margin-top: 14px; padding: 16px 14px 18px; border-radius: 12px; background: var(--paper-opening); border: 1px dashed rgba(144, 112, 83, 0.55); text-align: center; }
+    .preview-kicker { margin: 0 0 6px; font-family: var(--font-serif-lux); font-size: 16px; font-weight: 600; letter-spacing: 0.08em; color: var(--taupe); text-transform: uppercase; }
+    .preview-guest-name { display: inline-block; min-height: 44px; padding: 0 10px; font-family: var(--font-script); font-size: clamp(28px, 6.5vw, 38px); line-height: 1.32; color: var(--crimson); word-break: break-word; }
+    .preview-dotted { max-width: 300px; margin: 0 auto; border-top: 1px dotted var(--taupe); }
+    .creator-url-input { font-size: 12.5px; color: var(--ink-soft); background: #faf7f0; }
+    .creator-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .creator-btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--burgundy); font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; }
+    .creator-btn-primary { background: var(--burgundy); color: #fff; }
+    .creator-btn-primary:hover { background: #6f0101; }
+    .creator-btn-outline { background: #fff; color: var(--burgundy); }
+    .creator-btn-outline:hover { background: #fdf4f4; }
+    .creator-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(140, 1, 1, 0.05); font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+    .history-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-light); }
+    .history-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .history-title { margin: 0; font-family: var(--font-serif-display); font-size: 18px; color: var(--burgundy); }
+    .history-clear { border: none; background: transparent; color: var(--taupe); font-size: 12px; cursor: pointer; text-decoration: underline; }
+    .history-list, .rsvp-entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
+    .rsvp-entry-list { max-height: 440px; }
+    .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--border-light); }
+    .history-name { font-size: 13px; font-weight: 600; color: var(--ink); word-break: break-word; }
+    .history-item-btns, .rsvp-entry-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mini-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(140, 1, 1, 0.35); background: #fff; color: var(--burgundy); font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .mini-btn:hover { background: var(--burgundy); color: #fff; }
+    .mini-btn-del { border-color: rgba(144, 112, 83, 0.4); color: #776d61; }
+    .mini-btn-del:hover { background: #776d61; color: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card { padding: 10px 6px; border-radius: 10px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--border-light); text-align: center; }
+    .stat-num { display: block; font-size: 20px; font-weight: 700; color: var(--burgundy); line-height: 1.2; }
+    .stat-lbl { display: block; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+    .rsvp-entry-item { padding: 12px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--border-light); border-left: 3px solid var(--burgundy); }
+    .rsvp-entry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .rsvp-entry-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-right: 6px; }
+    .rsvp-side-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: #f2ece1; color: var(--taupe); font-weight: 600; }
+    .rsvp-entry-wish { margin: 6px 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+    .rsvp-no-wish { font-style: italic; color: #8c8378; }
+    .rsvp-entry-time { font-size: 11px; color: #8c8378; }
+    .rsvp-empty { margin: 14px 0 6px; text-align: center; font-size: 13px; color: var(--taupe); font-style: italic; }
+    .rsvp-sync-note { margin: 12px 0 0; font-size: 11.5px; color: #756b5e; line-height: 1.45; }
+    @media (max-width: 520px) {
+      .creator-shell { padding: 24px 16px 22px; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
-<body>
-  <main class="creator-shell">
-    <p class="creator-kicker">Tuấn Anh ♥ Quỳnh Nga • 10 - 11.01.2027</p>
-    <h1 class="creator-title">Tạo Link Mời Khách</h1>
-    <p class="creator-sub">
-      Đây là <strong>trang duy nhất</strong> dùng để nhập tên người được mời. Các link thiệp được tạo ra bên dưới sẽ ở chế độ <strong>chỉ xem</strong> — khách không thể tự sửa tên hay tạo link khác.
-    </p>
+<body data-creator-side="trai">
+  <div class="creator-wrap">
+    <main class="creator-shell">
+      <nav class="side-tabs" aria-label="Chọn bản thiệp">
+        <a href="tao-link.html" class="side-tab is-active">Bản Nhà Trai (Chú rể)</a>
+        <a href="tao-link-nha-gai.html" class="side-tab">Bản Nhà Gái (Cô dâu)</a>
+      </nav>
 
-    <label for="guest-name-input" class="creator-label">Nhập tên / tiêu đề người được mời</label>
-    <input
-      type="text"
-      id="guest-name-input"
-      class="creator-input"
-      placeholder="VD: Bạn Nga cùng người thương"
-      maxlength="70"
-      autocomplete="off"
-    />
+      <p class="creator-kicker">Tuấn Anh ♥ Quỳnh Nga • 10 - 11.01.2027</p>
+      <h1 class="creator-title">Tạo Link Mời Nhà Trai</h1>
+      <p class="creator-sub">
+        Thứ tự hiển thị: <strong>Nhà Trai → Nhà Gái</strong> (Lễ Thành Hôn). Link gửi khách ở chế độ <strong>chỉ xem</strong> và <strong>không hiện danh sách lời chúc</strong> của người khác.
+      </p>
 
-    <div class="creator-preview" aria-live="polite">
-      <p class="preview-kicker">TRÂN TRỌNG KÍNH MỜI !</p>
-      <span id="preview-guest" class="preview-guest-name">Quý Khách cùng người thương</span>
-      <div class="preview-dotted"></div>
-    </div>
+      <label for="guest-name-input" class="creator-label">Nhập tên / tiêu đề người được mời</label>
+      <input type="text" id="guest-name-input" class="creator-input" placeholder="VD: Bạn Nam cùng người thương" maxlength="70" autocomplete="off" />
 
-    <label for="generated-link" class="creator-label">Link thiệp gửi khách (chỉ xem)</label>
-    <input type="text" id="generated-link" class="creator-input creator-url-input" readonly />
-
-    <div class="creator-actions">
-      <button type="button" id="copy-link-btn" class="creator-btn creator-btn-primary">Sao chép link mời</button>
-      <a id="open-link-btn" href="./" target="_blank" rel="noopener noreferrer" class="creator-btn creator-btn-outline">Mở xem thiệp</a>
-    </div>
-
-    <p class="creator-note">
-      <strong>Lưu ý:</strong> Chỉ giữ riêng đường dẫn <code>tao-link.html</code> này cho cô dâu chú rể. Khi gửi cho khách, chỉ gửi đường dẫn tạo ở ô phía trên.
-    </p>
-
-    <section id="history-wrap" class="history-wrap" hidden>
-      <div class="history-head">
-        <h2 class="history-title">Danh sách link đã tạo gần đây</h2>
-        <button type="button" id="clear-history-btn" class="history-clear">Xóa hết</button>
+      <div class="creator-preview" aria-live="polite">
+        <p class="preview-kicker">TRÂN TRỌNG KÍNH MỜI !</p>
+        <span id="preview-guest" class="preview-guest-name">Quý Khách cùng người thương</span>
+        <div class="preview-dotted"></div>
       </div>
-      <ul id="history-list" class="history-list"></ul>
+
+      <label for="generated-link" class="creator-label">Link thiệp gửi khách Nhà Trai (chỉ xem)</label>
+      <input type="text" id="generated-link" class="creator-input creator-url-input" readonly />
+
+      <div class="creator-actions">
+        <button type="button" id="copy-link-btn" class="creator-btn creator-btn-primary">Sao chép link mời</button>
+        <a id="open-link-btn" href="./" target="_blank" rel="noopener noreferrer" class="creator-btn creator-btn-outline">Mở xem thiệp</a>
+      </div>
+
+      <p class="creator-note">
+        <strong>Lưu ý riêng tư:</strong> Chỉ cô dâu &amp; chú rể giữ đường dẫn <code>tao-link.html</code> và <code>tao-link-nha-gai.html</code>. Không gửi 2 đường dẫn quản lý này cho khách.
+      </p>
+
+      <section id="history-wrap" class="history-wrap" hidden>
+        <div class="history-head">
+          <h2 class="history-title">Link Nhà Trai đã tạo gần đây</h2>
+          <button type="button" id="clear-history-btn" class="history-clear">Xóa hết</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </main>
+
+    <!-- PRIVATE RSVP & WISHES VIEWER (ONLY FOR BRIDE & GROOM) -->
+    <section class="creator-shell" aria-label="Xác nhận tham dự và lời chúc">
+      <div class="history-head">
+        <h2 class="history-title">Xác nhận &amp; Lời chúc (Chỉ Dâu Rể xem)</h2>
+        <div class="history-item-btns">
+          <button type="button" id="rsvp-refresh-btn" class="mini-btn">Làm mới</button>
+          <button type="button" id="rsvp-export-btn" class="mini-btn">Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-num" id="stat-total">0</span><span class="stat-lbl">Tổng số</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-trai">0</span><span class="stat-lbl">Nhà trai</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-gai">0</span><span class="stat-lbl">Nhà gái</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-both">0</span><span class="stat-lbl">Cả 2 nhà</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-no">0</span><span class="stat-lbl">Báo vắng</span></div>
+      </div>
+
+      <p id="creator-rsvp-empty" class="rsvp-empty" hidden>Chưa có lời chúc hay xác nhận tham dự nào.</p>
+      <ul id="creator-rsvp-list" class="rsvp-entry-list"></ul>
+      <p id="rsvp-sync-note" class="rsvp-sync-note"></p>
     </section>
-  </main>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      const DEFAULT_NAME = "Quý Khách cùng người thương";
-      const STORAGE_KEY = "wedding_created_links_ta_qn_2027";
-      const nameInput = document.getElementById("guest-name-input");
-      const previewEl = document.getElementById("preview-guest");
-      const urlInput = document.getElementById("generated-link");
-      const copyBtn = document.getElementById("copy-link-btn");
-      const openBtn = document.getElementById("open-link-btn");
-      const historyWrap = document.getElementById("history-wrap");
-      const historyList = document.getElementById("history-list");
-      const clearBtn = document.getElementById("clear-history-btn");
-      const toastEl = document.getElementById("toast");
-      let toastTimer = null;
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("is-visible");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
-      }
-
-      function buildInviteUrl(rawName) {
-        const base = new URL("./", window.location.href);
-        const trimmed = (rawName || "").trim();
-        if (trimmed) {
-          base.searchParams.set("Ten", trimmed);
-        }
-        return base.toString();
-      }
-
-      function loadHistory() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch (_e) {
-          return [];
-        }
-      }
-
-      function saveHistory(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
-        } catch (_e) {}
-      }
-
-      function addToHistory(name) {
-        const trimmed = (name || "").trim();
-        if (!trimmed) return;
-        const list = loadHistory().filter((item) => item.name !== trimmed);
-        list.unshift({ name: trimmed, url: buildInviteUrl(trimmed) });
-        saveHistory(list);
-        renderHistory();
-      }
-
-      async function copyText(text, msg) {
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-          }
-          showToast(msg);
-        } catch (_e) {
-          showToast("Vui lòng chọn và sao chép thủ công.");
-        }
-      }
-
-      function escapeHtml(str) {
-        const d = document.createElement("div");
-        d.textContent = str;
-        return d.innerHTML;
-      }
-
-      function renderHistory() {
-        const list = loadHistory();
-        if (!list.length) {
-          historyWrap.hidden = true;
-          return;
-        }
-        historyWrap.hidden = false;
-        historyList.innerHTML = list.map((item, idx) => `
-          <li class="history-item">
-            <span class="history-name">${escapeHtml(item.name)}</span>
-            <div class="history-item-btns">
-              <button type="button" class="mini-btn" data-copy-idx="${idx}">Copy</button>
-              <a class="mini-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Xem</a>
-              <button type="button" class="mini-btn mini-btn-del" data-del-idx="${idx}" aria-label="Xóa">×</button>
-            </div>
-          </li>
-        `).join("");
-      }
-
-      function updatePreview() {
-        const val = nameInput.value.trim();
-        const url = buildInviteUrl(val);
-        previewEl.textContent = val || DEFAULT_NAME;
-        urlInput.value = url;
-        openBtn.href = url;
-      }
-
-      nameInput.addEventListener("input", updatePreview);
-
-      copyBtn.addEventListener("click", () => {
-        const val = nameInput.value.trim();
-        const url = buildInviteUrl(val);
-        copyText(url, val ? `Đã sao chép link mời cho "${val}"!` : "Đã sao chép link thiệp mời!");
-        if (val) addToHistory(val);
-      });
-
-      openBtn.addEventListener("click", () => {
-        const val = nameInput.value.trim();
-        if (val) addToHistory(val);
-      });
-
-      historyList.addEventListener("click", (e) => {
-        const copyTarget = e.target.closest("[data-copy-idx]");
-        if (copyTarget) {
-          const item = loadHistory()[Number(copyTarget.dataset.copyIdx)];
-          if (item) copyText(item.url, `Đã sao chép link mời cho "${item.name}"!`);
-          return;
-        }
-        const delTarget = e.target.closest("[data-del-idx]");
-        if (delTarget) {
-          const list = loadHistory();
-          list.splice(Number(delTarget.dataset.delIdx), 1);
-          saveHistory(list);
-          renderHistory();
-        }
-      });
-
-      clearBtn.addEventListener("click", () => {
-        saveHistory([]);
-        renderHistory();
-        showToast("Đã xóa danh sách lịch sử.");
-      });
-
-      updatePreview();
-      renderHistory();
-    })();
-  </script>
+  <script src="js/config.js?v=20261229b"></script>
+  <script src="js/creator.js?v=20261229b"></script>
 </body>
 </html>

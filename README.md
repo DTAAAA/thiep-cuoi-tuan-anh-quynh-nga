@@ -14,11 +14,16 @@ Thiệp cưới điện tử tĩnh (không cần cài đặt, không cần build
   ```
   rồi truy cập `http://localhost:8765`.
 
-## 2. Cơ chế 1 link tạo thiệp & link gửi khách (chỉ xem)
-- **Link tạo thiệp (chỉ cô dâu chú rể dùng để nhập/đổi tên khách):**  
+## 2. Đường dẫn quản lý riêng & link gửi khách (chỉ xem)
+- **Trang tạo link & xem lời chúc — NHÀ TRAI (Chú rể):**  
   `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/tao-link.html`
-- **Link gửi khách (chế độ chỉ xem, không có nút chỉnh sửa):**  
-  Ví dụ: `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n+Nga+c%C3%B9ng+ng%C6%B0%E1%BB%9Di+th%C6%B0%C6%A1ng`
+- **Trang tạo link & xem lời chúc — NHÀ GÁI (Cô dâu, đảo thứ tự Nhà Gái → Nhà Trai):**  
+  `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/tao-link-nha-gai.html`
+- **Link gửi khách (chế độ chỉ xem, ẩn danh sách lời chúc):**
+  - Nhà trai: `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n+Nam`
+  - Nhà gái: `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?nha=gai&Ten=B%E1%BA%A1n+Lan`
+
+> Danh sách **Lời chúc đã gửi / Xác nhận tham dự** đã được ẩn hoàn toàn trên link gửi khách — chỉ cô dâu & chú rể xem được trên `tao-link.html` / `tao-link-nha-gai.html` (kèm thống kê & nút Xuất CSV).
 
 ## 3. Nhạc nền
 - Mặc định thiệp phát bài **Váy Cưới - Kai Đinh x ERIK** qua YouTube IFrame API (tự lặp lại, có nút bật/tắt góc trái dưới và tự chuyển sang giai điệu piano nhẹ nếu thiết bị chặn YouTube).
