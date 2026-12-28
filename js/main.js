@@ -660,6 +660,7 @@
       (!lbModal || lbModal.hidden)
     ) {
       document.body.style.overflow = "";
+      window.dispatchEvent(new CustomEvent("wedding:modal-closed"));
     }
   }
 
@@ -705,10 +706,11 @@
     openModal("lightbox-modal");
   }
 
-  // ---------- Scroll Reveal ----------
+  // ---------- Scroll Reveal (Stronger + Bi-Directional Hysteresis Replay) ----------
   function initScrollReveal() {
     const targets = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !("IntersectionObserver" in window)) {
       targets.forEach((el) => {
         el.classList.add("is-visible");
         if (el.classList.contains("reveal-triptych")) el.classList.add("is-settled");
@@ -716,20 +718,40 @@
       return;
     }
 
-    const observer = new IntersectionObserver((entries, obs) => {
+    const showObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const el = entry.target;
-          el.classList.add("is-visible");
-          if (el.classList.contains("reveal-triptych")) {
-            window.setTimeout(() => el.classList.add("is-settled"), 1100);
-          }
-          obs.unobserve(el);
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.add("is-visible");
+        if (el.classList.contains("reveal-triptych")) {
+          window.clearTimeout(el._settleTimer);
+          el._settleTimer = window.setTimeout(() => {
+            el.classList.add("is-settled");
+          }, 1150);
         }
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
 
-    targets.forEach((el) => observer.observe(el));
+    // Only reset once element is >90px outside the viewport so edges never flicker
+    const resetObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.remove("is-visible");
+        if (el.classList.contains("reveal-triptych")) {
+          window.clearTimeout(el._settleTimer);
+          el.classList.remove("is-settled");
+          el.querySelectorAll(".triptych-panel").forEach((panel) => {
+            panel.style.setProperty("--parallax-y", "0px");
+          });
+        }
+      });
+    }, { threshold: 0, rootMargin: "90px 0px 90px 0px" });
+
+    targets.forEach((el) => {
+      showObserver.observe(el);
+      resetObserver.observe(el);
+    });
   }
 
   // ---------- Ambient Falling Petals & Gold Sparkles ----------
@@ -741,12 +763,12 @@
 
     layer.dataset.initialized = "1";
     const isDesktop = window.innerWidth >= 768;
-    const total = isDesktop ? 14 : 10;
+    const total = isDesktop ? 18 : 12;
     const petalColors = [
-      "rgba(218, 126, 134, 0.54)",
-      "rgba(235, 198, 182, 0.56)",
-      "rgba(201, 164, 92, 0.48)",
-      "rgba(196, 98, 108, 0.44)"
+      "rgba(218, 126, 134, 0.58)",
+      "rgba(235, 198, 182, 0.6)",
+      "rgba(201, 164, 92, 0.54)",
+      "rgba(196, 98, 108, 0.5)"
     ];
 
     const frag = document.createDocumentFragment();
@@ -756,10 +778,10 @@
       el.className = isSparkle ? "wedding-sparkle" : "wedding-petal";
 
       const left = ((i + 0.5) / total) * 96 + (Math.random() * 5 - 2.5);
-      const duration = isSparkle ? (12 + Math.random() * 6) : (10 + Math.random() * 6);
+      const duration = isSparkle ? (11 + Math.random() * 6) : (9.5 + Math.random() * 6);
       const delay = -(Math.random() * duration);
-      const drift = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 28);
-      const size = isSparkle ? (5 + Math.random() * 3) : (9 + Math.random() * 6);
+      const drift = (Math.random() > 0.5 ? 1 : -1) * (24 + Math.random() * 30);
+      const size = isSparkle ? (6 + Math.random() * 4) : (11 + Math.random() * 7);
 
       el.style.setProperty("--petal-x", `${Math.max(1, Math.min(97, left)).toFixed(1)}%`);
       el.style.setProperty("--petal-dur", `${duration.toFixed(2)}s`);
@@ -775,112 +797,306 @@
     layer.appendChild(frag);
   }
 
-  // ---------- Scroll Effects: Progress Bar, Parallax, Scroll-Spy & Scroll-to-Top ----------
-  let scrollEffectsWired = false;
-  function initScrollEffects() {
-    const progressBar = document.getElementById("scroll-progress-bar");
-    const petalsLayer = document.getElementById("ambient-petals-layer");
-    const topBtn = document.getElementById("scroll-top-btn");
+  // ---------- Auto-Scroll After 1s Inactivity ----------
+  const autoScrollState = {
+    enabled: true,
+    active: false,
+    idleTimer: null,
+    rafId: null,
+    lastTs: 0,
+    carry: 0,
+    wired: false
+  };
 
-    if (progressBar) progressBar.hidden = false;
-    if (petalsLayer) petalsLayer.hidden = false;
-    if (topBtn) topBtn.hidden = false;
-
-    initAmbientPetals();
-
-    if (scrollEffectsWired) return;
-    scrollEffectsWired = true;
-
+  function initAutoScroll() {
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const triptychLeft = document.querySelector(".triptych-left");
-    const triptychRight = document.querySelector(".triptych-right");
-    const heroSection = document.getElementById("section-hero");
-    const thankYouSection = document.getElementById("section-thankyou");
-    const thankYouBg = document.querySelector(".thankyou-bg");
+    const toggleBtn = document.getElementById("auto-scroll-btn");
+    const IDLE_DELAY_MS = 1000;
 
-    const navLinks = Array.from(document.querySelectorAll(".desktop-nav-links a[href^='#']"));
-    const spySections = navLinks
-      .map((link) => {
-        const id = link.getAttribute("href").slice(1);
-        const sec = document.getElementById(id);
-        return sec ? { id, sec, link } : null;
-      })
-      .filter(Boolean);
+    if (prefersReduced) {
+      autoScrollState.enabled = false;
+    }
 
-    let ticking = false;
+    function getSpeedPxPerSec() {
+      return window.innerWidth >= 900 ? 55 : 48;
+    }
 
-    function updateScrollEffects() {
-      ticking = false;
-      const scrollY = window.scrollY || window.pageYOffset || 0;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+    function isAtBottom() {
+      return (window.scrollY || window.pageYOffset || 0) + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    }
 
-      // 1. Reading progress bar
-      if (progressBar) {
-        progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    function isBlocked() {
+      if (!autoScrollState.enabled || document.hidden) return true;
+      const opening = document.getElementById("opening-screen");
+      if (opening && !opening.hidden) return true;
+      const qrModal = document.getElementById("qr-modal");
+      const lbModal = document.getElementById("lightbox-modal");
+      if ((qrModal && !qrModal.hidden) || (lbModal && !lbModal.hidden)) return true;
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.matches && activeEl.matches("input, select, textarea")) return true;
+      if (isAtBottom()) return true;
+      return false;
+    }
+
+    function syncAutoScrollBtn() {
+      if (!toggleBtn) return;
+      toggleBtn.classList.toggle("is-enabled", autoScrollState.enabled);
+      toggleBtn.classList.toggle("is-scrolling", autoScrollState.active);
+      toggleBtn.setAttribute("aria-pressed", String(autoScrollState.enabled));
+      if (!autoScrollState.enabled) {
+        toggleBtn.title = "Đã tắt tự động cuộn — bấm để bật";
+      } else if (autoScrollState.active) {
+        toggleBtn.title = "Đang tự động cuộn — bấm để tạm dừng";
+      } else {
+        toggleBtn.title = "Tự động cuộn (chờ 1s)";
+      }
+    }
+
+    function stopLoop() {
+      if (autoScrollState.rafId !== null) {
+        window.cancelAnimationFrame(autoScrollState.rafId);
+        autoScrollState.rafId = null;
+      }
+      autoScrollState.active = false;
+      autoScrollState.carry = 0;
+      autoScrollState.lastTs = 0;
+      syncAutoScrollBtn();
+    }
+
+    function step(ts) {
+      if (!autoScrollState.active || isBlocked()) {
+        stopLoop();
+        return;
+      }
+      if (!autoScrollState.lastTs) {
+        autoScrollState.lastTs = ts;
+      }
+      const dt = Math.min(0.05, Math.max(0, (ts - autoScrollState.lastTs) / 1000));
+      autoScrollState.lastTs = ts;
+
+      autoScrollState.carry += getSpeedPxPerSec() * dt;
+      const px = Math.floor(autoScrollState.carry);
+      if (px >= 1) {
+        autoScrollState.carry -= px;
+        window.scrollBy({ top: px, left: 0, behavior: "instant" });
       }
 
-      // 2. Scroll-to-top button visibility
-      if (topBtn) {
-        topBtn.classList.toggle("is-visible", scrollY > 420);
+      if (isAtBottom()) {
+        stopLoop();
+        return;
+      }
+      autoScrollState.rafId = window.requestAnimationFrame(step);
+    }
+
+    function startLoopNow() {
+      if (autoScrollState.active || isBlocked()) {
+        syncAutoScrollBtn();
+        return;
+      }
+      autoScrollState.active = true;
+      autoScrollState.carry = 0;
+      autoScrollState.lastTs = 0;
+      syncAutoScrollBtn();
+      autoScrollState.rafId = window.requestAnimationFrame(step);
+    }
+
+    function scheduleIdleStart(delayMs = IDLE_DELAY_MS) {
+      window.clearTimeout(autoScrollState.idleTimer);
+      autoScrollState.idleTimer = null;
+      if (!autoScrollState.enabled) {
+        syncAutoScrollBtn();
+        return;
+      }
+      autoScrollState.idleTimer = window.setTimeout(() => {
+        autoScrollState.idleTimer = null;
+        startLoopNow();
+      }, delayMs);
+    }
+
+    function onUserActivity(delayMs = IDLE_DELAY_MS) {
+      stopLoop();
+      scheduleIdleStart(delayMs);
+    }
+
+    if (!autoScrollState.wired) {
+      autoScrollState.wired = true;
+
+      ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"].forEach((evName) => {
+        window.addEventListener(evName, (e) => {
+          // Toggle button manages its own state directly
+          if (toggleBtn && e.target && toggleBtn.contains(e.target)) return;
+          onUserActivity(IDLE_DELAY_MS);
+        }, { passive: true });
+      });
+
+      document.querySelectorAll(".desktop-nav-links a, .hero-scroll-btn, #scroll-top-btn").forEach((el) => {
+        el.addEventListener("click", () => onUserActivity(1300));
+      });
+
+      const rsvpForm = document.getElementById("rsvp-form");
+      if (rsvpForm) {
+        rsvpForm.addEventListener("focusin", () => {
+          window.clearTimeout(autoScrollState.idleTimer);
+          autoScrollState.idleTimer = null;
+          stopLoop();
+        });
+        rsvpForm.addEventListener("focusout", () => {
+          scheduleIdleStart(IDLE_DELAY_MS);
+        });
       }
 
-      // 3. Subtle scroll-linked parallax
-      if (!prefersReduced) {
-        const vh = window.innerHeight || 1;
-        if (heroSection && triptychLeft && triptychRight) {
-          const hr = heroSection.getBoundingClientRect();
-          if (hr.bottom > -80 && hr.top < vh + 80) {
-            const p = Math.max(-1, Math.min(1, (vh * 0.5 - (hr.top + hr.height * 0.5)) / vh));
-            triptychLeft.style.setProperty("--parallax-y", `${(p * 12).toFixed(2)}px`);
-            triptychRight.style.setProperty("--parallax-y", `${(p * -10).toFixed(2)}px`);
-          }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          window.clearTimeout(autoScrollState.idleTimer);
+          autoScrollState.idleTimer = null;
+          stopLoop();
+        } else {
+          scheduleIdleStart(IDLE_DELAY_MS);
         }
-        if (thankYouSection && thankYouBg) {
-          const tr = thankYouSection.getBoundingClientRect();
-          if (tr.bottom > -80 && tr.top < vh + 80) {
-            const tp = Math.max(-1, Math.min(1, ((tr.top + tr.height * 0.5) - vh * 0.5) / vh));
-            thankYouBg.style.setProperty("--ty-parallax", `${(tp * 16).toFixed(2)}px`);
-          }
-        }
-      }
+      });
 
-      // 4. Desktop sticky nav scroll-spy
-      if (spySections.length) {
-        const threshold = Math.min(280, window.innerHeight * 0.35);
-        let activeId = spySections[0].id;
-        for (let i = 0; i < spySections.length; i += 1) {
-          const { id, sec } = spySections[i];
-          if (sec.getBoundingClientRect().top <= threshold) {
-            activeId = id;
+      window.addEventListener("wedding:modal-closed", () => {
+        scheduleIdleStart(IDLE_DELAY_MS);
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          autoScrollState.enabled = !autoScrollState.enabled;
+          if (!autoScrollState.enabled) {
+            window.clearTimeout(autoScrollState.idleTimer);
+            autoScrollState.idleTimer = null;
+            stopLoop();
+            showToast("Đã tạm dừng tự động cuộn");
+          } else {
+            showToast("Đã bật tự động cuộn");
+            if (!isAtBottom()) {
+              scheduleIdleStart(250);
+            } else {
+              syncAutoScrollBtn();
+            }
           }
-        }
-        if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
-          activeId = spySections[spySections.length - 1].id;
-        }
-        spySections.forEach(({ id, link }) => {
-          link.classList.toggle("is-active", id === activeId);
         });
       }
     }
 
-    function requestUpdate() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateScrollEffects);
+    syncAutoScrollBtn();
+    scheduleIdleStart(IDLE_DELAY_MS);
+  }
+
+  // ---------- Scroll Effects: Progress Bar, Parallax, Scroll-Spy & Floating Controls ----------
+  let scrollEffectsWired = false;
+  function initScrollEffects() {
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const petalsLayer = document.getElementById("ambient-petals-layer");
+    const rightControls = document.getElementById("floating-right-controls");
+    const topBtn = document.getElementById("scroll-top-btn");
+
+    if (progressBar) progressBar.hidden = false;
+    if (petalsLayer) petalsLayer.hidden = false;
+    if (rightControls) rightControls.hidden = false;
+
+    initAmbientPetals();
+
+    if (!scrollEffectsWired) {
+      scrollEffectsWired = true;
+
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const triptychLeft = document.querySelector(".triptych-left");
+      const triptychCenter = document.querySelector(".triptych-center");
+      const triptychRight = document.querySelector(".triptych-right");
+      const heroSection = document.getElementById("section-hero");
+      const thankYouSection = document.getElementById("section-thankyou");
+      const thankYouBg = document.querySelector(".thankyou-bg");
+
+      const navLinks = Array.from(document.querySelectorAll(".desktop-nav-links a[href^='#']"));
+      const spySections = navLinks
+        .map((link) => {
+          const id = link.getAttribute("href").slice(1);
+          const sec = document.getElementById(id);
+          return sec ? { id, sec, link } : null;
+        })
+        .filter(Boolean);
+
+      let ticking = false;
+
+      function updateScrollEffects() {
+        ticking = false;
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+
+        // 1. Reading progress bar
+        if (progressBar) {
+          progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+        }
+
+        // 2. Scroll-to-top button visibility
+        if (topBtn) {
+          topBtn.classList.toggle("is-visible", scrollY > 420);
+        }
+
+        // 3. Stronger scroll-linked parallax
+        if (!prefersReduced) {
+          const vh = window.innerHeight || 1;
+          if (heroSection && triptychLeft && triptychRight) {
+            const hr = heroSection.getBoundingClientRect();
+            if (hr.bottom > -80 && hr.top < vh + 80) {
+              const p = Math.max(-1, Math.min(1, (vh * 0.5 - (hr.top + hr.height * 0.5)) / vh));
+              triptychLeft.style.setProperty("--parallax-y", `${(p * 24).toFixed(2)}px`);
+              if (triptychCenter) {
+                triptychCenter.style.setProperty("--parallax-y", `${(p * 8).toFixed(2)}px`);
+              }
+              triptychRight.style.setProperty("--parallax-y", `${(p * -20).toFixed(2)}px`);
+            }
+          }
+          if (thankYouSection && thankYouBg) {
+            const tr = thankYouSection.getBoundingClientRect();
+            if (tr.bottom > -80 && tr.top < vh + 80) {
+              const tp = Math.max(-1, Math.min(1, ((tr.top + tr.height * 0.5) - vh * 0.5) / vh));
+              thankYouBg.style.setProperty("--ty-parallax", `${(tp * 28).toFixed(2)}px`);
+            }
+          }
+        }
+
+        // 4. Desktop sticky nav scroll-spy
+        if (spySections.length) {
+          const threshold = Math.min(280, window.innerHeight * 0.35);
+          let activeId = spySections[0].id;
+          for (let i = 0; i < spySections.length; i += 1) {
+            const { id, sec } = spySections[i];
+            if (sec.getBoundingClientRect().top <= threshold) {
+              activeId = id;
+            }
+          }
+          if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+            activeId = spySections[spySections.length - 1].id;
+          }
+          spySections.forEach(({ id, link }) => {
+            link.classList.toggle("is-active", id === activeId);
+          });
+        }
       }
+
+      function requestUpdate() {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateScrollEffects);
+        }
+      }
+
+      window.addEventListener("scroll", requestUpdate, { passive: true });
+      window.addEventListener("resize", requestUpdate, { passive: true });
+
+      if (topBtn) {
+        topBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: prefersReduced ? "instant" : "smooth" });
+        });
+      }
+
+      updateScrollEffects();
     }
 
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate, { passive: true });
-
-    if (topBtn) {
-      topBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: prefersReduced ? "instant" : "smooth" });
-      });
-    }
-
-    updateScrollEffects();
+    initAutoScroll();
   }
 
   // ---------- Open Invitation Transition ----------

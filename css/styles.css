@@ -1457,8 +1457,8 @@ textarea {
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
-  transform: scale(1.08) translate3d(0, var(--ty-parallax, 0px), 0);
-  transition: transform 0.16s linear;
+  transform: scale(1.14) translate3d(0, var(--ty-parallax, 0px), 0);
+  transition: transform 0.14s linear;
   will-change: transform;
 }
 
@@ -1993,35 +1993,32 @@ textarea {
 }
 
 /* ==========================================================================
-   ANIMATIONS, SCROLL REVEAL, PARALLAX, PETALS & SCROLL-TO-TOP
+   ANIMATIONS, SCROLL REVEAL, PARALLAX, PETALS & FLOATING CONTROLS
    ========================================================================== */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
-  will-change: opacity, transform;
+  transform: translate3d(0, 48px, 0) scale(0.94);
+  filter: blur(3px);
+  transition: none;
+  will-change: opacity, transform, filter;
 }
 
 .reveal.reveal-left {
-  transform: translate3d(-32px, 12px, 0);
+  transform: translate3d(calc(var(--slide-dist, 46px) * -1), 24px, 0) rotate(-1.8deg) scale(0.94);
 }
 
 .reveal.reveal-right {
-  transform: translate3d(32px, 12px, 0);
+  transform: translate3d(var(--slide-dist, 46px), 24px, 0) rotate(1.8deg) scale(0.94);
 }
 
 .reveal.reveal-zoom {
-  transform: scale(0.92) translateY(14px);
+  transform: scale(0.83) translate3d(0, 30px, 0);
 }
 
 .reveal.reveal-line {
   transform: scaleX(0);
   transform-origin: center;
-  transition:
-    opacity 0.9s ease var(--reveal-delay, 0s),
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+  filter: none;
 }
 
 .album-rule.reveal-line {
@@ -2031,43 +2028,62 @@ textarea {
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  filter: blur(0);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s),
+    filter 0.85s ease var(--reveal-delay, 0s);
 }
 
-/* Triptych 3-panel staggered unveil + smooth parallax */
+.reveal.reveal-line.is-visible {
+  transition:
+    opacity 0.95s ease var(--reveal-delay, 0s),
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0s);
+}
+
+/* Triptych 3-panel staggered unveil + smooth parallax + clean replay */
 .reveal-triptych {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 .reveal-triptych .triptych-panel {
   opacity: 0;
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  filter: blur(2px);
+  transition: none;
+  will-change: transform, opacity, filter;
 }
 
 .reveal-triptych .triptych-center {
-  transform: scale(0.93) translateY(18px);
+  transform: scale(0.85) translate3d(0, 38px, 0);
 }
 
 .reveal-triptych .triptych-left {
-  transform: translate3d(24px, 14px, 0) scale(0.95);
-  transition-delay: 0.16s;
+  transform: translate3d(46px, 34px, 0) rotate(-2.5deg) scale(0.87);
 }
 
 .reveal-triptych .triptych-right {
-  transform: translate3d(-24px, 14px, 0) scale(0.95);
-  transition-delay: 0.16s;
+  transform: translate3d(-46px, 34px, 0) rotate(2.5deg) scale(0.87);
 }
 
 .reveal-triptych.is-visible .triptych-panel {
   opacity: 1;
+  filter: blur(0);
   transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1);
+  transition:
+    opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.85s ease;
+}
+
+.reveal-triptych.is-visible .triptych-left,
+.reveal-triptych.is-visible .triptych-right {
+  transition-delay: 0.16s;
 }
 
 .reveal-triptych.is-settled .triptych-panel {
-  transition: transform 0.14s linear;
+  transition: transform 0.12s linear;
   transition-delay: 0s;
 }
 
@@ -2077,16 +2093,10 @@ textarea {
 }
 
 /* Subtle interactive elevation on cards and album tiles */
-.album-tile {
-  transition:
-    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s ease;
-}
-
 .album-tile.is-visible:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 26px rgba(48, 34, 18, 0.16);
+  transform: translateY(-5px) scale(1.018);
+  box-shadow: 0 16px 28px rgba(48, 34, 18, 0.18);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s, box-shadow 0.32s ease 0s;
 }
 
 .gift-card {
@@ -2149,12 +2159,19 @@ textarea {
   animation: sparkleFall var(--petal-dur, 14s) linear var(--petal-delay, 0s) infinite;
 }
 
-/* Floating Scroll-to-Top Button */
-.scroll-top-btn {
+/* Floating Right Controls (Auto-Scroll Toggle + Scroll-to-Top) */
+.floating-right-controls {
   position: fixed;
   right: 16px;
   bottom: 22px;
   z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.float-circle-btn {
   width: 44px;
   height: 44px;
   padding: 0;
@@ -2168,23 +2185,73 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    max-height 0.3s ease,
+    border-width 0.2s ease;
+}
+
+.float-circle-btn:hover {
+  background: var(--burgundy);
+  color: #ffffff;
+  border-color: var(--burgundy);
+  transform: translateY(-2px) scale(1.05);
+}
+
+.auto-scroll-btn .icon-autoscroll-play {
+  display: block;
+}
+
+.auto-scroll-btn .icon-autoscroll-pause {
+  display: none;
+}
+
+.auto-scroll-btn.is-enabled .icon-autoscroll-play {
+  display: none;
+}
+
+.auto-scroll-btn.is-enabled .icon-autoscroll-pause {
+  display: block;
+}
+
+.auto-scroll-btn.is-scrolling {
+  background: rgba(255, 246, 244, 0.97);
+  border-color: rgba(140, 1, 1, 0.6);
+  animation: autoScrollPulse 1.8s ease-in-out infinite;
+}
+
+.scroll-top-btn {
   opacity: 0;
-  transform: translateY(14px) scale(0.9);
+  transform: translateY(12px) scale(0.9);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease;
+  max-height: 0;
+  margin-top: -10px;
+  border-width: 0;
+  overflow: hidden;
+  box-shadow: none;
 }
 
 .scroll-top-btn.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
   pointer-events: auto;
+  max-height: 44px;
+  margin-top: 0;
+  border-width: 1.5px;
+  box-shadow: 0 6px 18px rgba(48, 34, 18, 0.16);
 }
 
-.scroll-top-btn:hover {
-  background: var(--burgundy);
-  color: #ffffff;
-  border-color: var(--burgundy);
-  transform: translateY(-2px) scale(1.05);
+@keyframes autoScrollPulse {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(140, 1, 1, 0.2), 0 0 0 0 rgba(140, 1, 1, 0.34);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(140, 1, 1, 0.24), 0 0 0 8px rgba(140, 1, 1, 0);
+  }
 }
 
 .animate-fade-down {
@@ -2227,13 +2294,13 @@ textarea {
     transform: translate3d(0, -5vh, 0) rotate(0deg) rotateY(0deg);
   }
   10% {
-    opacity: 0.72;
+    opacity: 0.84;
   }
   50% {
     transform: translate3d(var(--petal-drift, 28px), 50vh, 0) rotate(185deg) rotateY(160deg);
   }
   90% {
-    opacity: 0.55;
+    opacity: 0.68;
   }
   100% {
     opacity: 0;
@@ -2247,14 +2314,14 @@ textarea {
     transform: translate3d(0, -4vh, 0) scale(0.7);
   }
   15% {
-    opacity: 0.78;
+    opacity: 0.9;
   }
   50% {
-    opacity: 0.35;
-    transform: translate3d(var(--petal-drift, -22px), 52vh, 0) scale(1.15);
+    opacity: 0.38;
+    transform: translate3d(var(--petal-drift, -22px), 52vh, 0) scale(1.18);
   }
   85% {
-    opacity: 0.7;
+    opacity: 0.8;
   }
   100% {
     opacity: 0;
@@ -2275,6 +2342,7 @@ textarea {
   .reveal-triptych .triptych-panel {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
     transition: none !important;
     animation: none !important;
   }
@@ -2284,7 +2352,8 @@ textarea {
     transition: none !important;
   }
 
-  .calendar-box.is-visible .cal-day.is-highlight {
+  .calendar-box.is-visible .cal-day.is-highlight,
+  .auto-scroll-btn.is-scrolling {
     animation: none !important;
   }
 }
@@ -2373,6 +2442,7 @@ textarea {
   }
 
   .invitation-card {
+    --slide-dist: 68px;
     max-width: 960px;
     border-radius: 16px;
     border: 1px solid rgba(144, 112, 83, 0.24);
@@ -2869,7 +2939,7 @@ textarea {
     bottom: 22px;
   }
 
-  .scroll-top-btn {
+  .floating-right-controls {
     right: 22px;
     bottom: 24px;
   }
