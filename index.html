@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261229d" />
+  <link rel="stylesheet" href="css/styles.css?v=20261229e" />
 </head>
 <body>
   <!-- ========== MÀN HÌNH MỞ ĐẦU THIỆP (ENVELOPE COVER) ========== -->
@@ -80,15 +80,15 @@
       <section class="sec sec-hero" id="section-hero">
         <div class="hero-layout">
           <div class="hero-intro-col">
-            <p class="hero-kicker reveal">SAVE THE DATE</p>
+            <p class="hero-kicker reveal" style="--reveal-delay: 0.05s">SAVE THE DATE</p>
 
             <div class="hero-names">
-              <h1 class="hero-name hero-name-groom reveal" id="hero-groom-name">Tuấn Anh</h1>
-              <span class="hero-amp reveal" aria-hidden="true">&amp;</span>
-              <h1 class="hero-name hero-name-bride reveal" id="hero-bride-name">Quỳnh Nga</h1>
+              <h1 class="hero-name hero-name-groom reveal reveal-left" style="--reveal-delay: 0.14s" id="hero-groom-name">Tuấn Anh</h1>
+              <span class="hero-amp reveal reveal-zoom" style="--reveal-delay: 0.24s" aria-hidden="true">&amp;</span>
+              <h1 class="hero-name hero-name-bride reveal reveal-right" style="--reveal-delay: 0.32s" id="hero-bride-name">Quỳnh Nga</h1>
             </div>
 
-            <div class="hero-desktop-meta reveal">
+            <div class="hero-desktop-meta reveal" style="--reveal-delay: 0.42s">
               <p class="hero-desktop-date">10 - 11.01.2027</p>
               <p class="hero-desktop-lunar">Tức 03 - 04 Tháng 12 Năm Bính Ngọ</p>
               <a href="#section-families" class="hero-scroll-btn">Xem lời mời ↓</a>
@@ -96,7 +96,7 @@
           </div>
 
           <!-- 3-Panel Split Triptych Portrait -->
-          <div class="triptych reveal" role="img" aria-label="Ảnh cưới Tuấn Anh và Quỳnh Nga">
+          <div class="triptych reveal reveal-triptych" role="img" aria-label="Ảnh cưới Tuấn Anh và Quỳnh Nga">
             <div class="triptych-panel triptych-left"></div>
             <div class="triptych-panel triptych-center"></div>
             <div class="triptych-panel triptych-right"></div>
@@ -110,14 +110,14 @@
 
         <h2 class="section-heading-burgundy reveal">TRÂN TRỌNG THÔNG BÁO <br />LỄ THÀNH HÔN</h2>
 
-        <div class="families-grid reveal">
-          <div class="family-col">
+        <div class="families-grid">
+          <div class="family-col reveal reveal-left">
             <h3 class="family-title" id="groom-family-title">NHÀ TRAI</h3>
             <p class="family-parent" id="groom-father">ÔNG: ĐẶNG VĂN KHA</p>
             <p class="family-parent" id="groom-mother">BÀ: DƯƠNG THỊ NHUNG</p>
             <p class="family-address" id="groom-address">Thôn Dương Lâm, xã Nhã Nam, TP. Bắc Ninh</p>
           </div>
-          <div class="family-col">
+          <div class="family-col reveal reveal-right">
             <h3 class="family-title" id="bride-family-title">NHÀ GÁI</h3>
             <p class="family-parent" id="bride-father">ÔNG: HOÀNG ĐÌNH TUYÊN</p>
             <p class="family-parent" id="bride-mother">BÀ: HOÀNG THỊ HẰNG</p>
@@ -125,48 +125,48 @@
           </div>
         </div>
 
-        <div class="couple-heart-row reveal">
-          <div class="couple-role">
+        <div class="couple-heart-row">
+          <div class="couple-role reveal reveal-left">
             <span class="role-label">Chú Rể</span>
             <span class="role-name" id="family-groom-name">Tuấn Anh</span>
           </div>
-          <div class="watercolor-heart-wrap" aria-hidden="true">
+          <div class="watercolor-heart-wrap reveal reveal-zoom" style="--reveal-delay: 0.14s" aria-hidden="true">
             <img src="assets/decor/watercolor-heart.png" alt="" class="watercolor-heart" />
           </div>
-          <div class="couple-role">
+          <div class="couple-role reveal reveal-right">
             <span class="role-label">Cô Dâu</span>
             <span class="role-name" id="family-bride-name">Quỳnh Nga</span>
           </div>
         </div>
 
         <!-- Photo Strip 1 (2-column pair) -->
-        <div class="photo-strip-2 reveal">
-          <button type="button" class="photo-tile" data-photo-index="1" aria-label="Xem ảnh cưới 2">
+        <div class="photo-strip-2">
+          <button type="button" class="photo-tile reveal reveal-left" data-photo-index="1" aria-label="Xem ảnh cưới 2">
             <img src="assets/images/photo-02.jpg" alt="Tuấn Anh và Quỳnh Nga" loading="lazy" />
           </button>
-          <button type="button" class="photo-tile" data-photo-index="2" aria-label="Xem ảnh cưới 3">
+          <button type="button" class="photo-tile reveal reveal-right" style="--reveal-delay: 0.12s" data-photo-index="2" aria-label="Xem ảnh cưới 3">
             <img src="assets/images/photo-03.jpg" alt="Tuấn Anh và Quỳnh Nga" loading="lazy" />
           </button>
         </div>
 
-        <hr class="divider-dark reveal" />
+        <hr class="divider-dark reveal reveal-line" />
 
         <!-- Personalized Guest Invite -->
-        <div class="guest-invite-block reveal">
+        <div class="guest-invite-block reveal reveal-zoom">
           <p class="guest-invite-kicker">TRÂN TRỌNG KÍNH MỜI</p>
           <p class="guest-invite-name" id="invite-guest-name">Quý Khách cùng người thương</p>
           <p class="guest-invite-sub">Đến dự bữa tiệc thân mật mừng hạnh phúc cùng gia đình chúng tôi</p>
         </div>
 
         <!-- Photo Strip 2 (3-column staggered trio: Cô dâu | Cặp đôi | Chú rể) -->
-        <div class="photo-strip-3 reveal">
-          <button type="button" class="photo-tile photo-tile-side" data-photo-index="4" aria-label="Xem ảnh cô dâu Quỳnh Nga">
+        <div class="photo-strip-3">
+          <button type="button" class="photo-tile photo-tile-side reveal reveal-left" data-photo-index="4" aria-label="Xem ảnh cô dâu Quỳnh Nga">
             <img src="assets/images/photo-05.jpg" alt="Cô dâu Quỳnh Nga" loading="lazy" />
           </button>
-          <button type="button" class="photo-tile photo-tile-center" data-photo-index="3" aria-label="Xem ảnh cưới 4">
+          <button type="button" class="photo-tile photo-tile-center reveal reveal-zoom" style="--reveal-delay: 0.12s" data-photo-index="3" aria-label="Xem ảnh cưới 4">
             <img src="assets/images/photo-04.jpg" alt="Tuấn Anh và Quỳnh Nga" loading="lazy" />
           </button>
-          <button type="button" class="photo-tile photo-tile-side" data-photo-index="12" aria-label="Xem ảnh chú rể Tuấn Anh">
+          <button type="button" class="photo-tile photo-tile-side reveal reveal-right" style="--reveal-delay: 0.2s" data-photo-index="12" aria-label="Xem ảnh chú rể Tuấn Anh">
             <img src="assets/images/photo-13.jpg" alt="Chú rể Tuấn Anh" loading="lazy" />
           </button>
         </div>
@@ -180,7 +180,7 @@
             <div id="groom-events-container" class="events-stack"></div>
           </div>
 
-          <hr class="divider-burgundy mobile-only-divider reveal" />
+          <hr class="divider-burgundy mobile-only-divider reveal reveal-line" />
 
           <div class="events-side-col events-side-bride">
             <div id="bride-events-container" class="events-stack"></div>
@@ -210,7 +210,7 @@
               <span id="calendar-year-label">2027</span>
             </div>
 
-            <div class="calendar-box reveal" role="region" aria-label="Lịch cưới tháng 01 năm 2027">
+            <div class="calendar-box reveal reveal-zoom" role="region" aria-label="Lịch cưới tháng 01 năm 2027">
               <div class="cal-weekdays" aria-hidden="true">
                 <span>MON</span>
                 <span>TUE</span>
@@ -225,13 +225,13 @@
           </div>
 
           <div class="calendar-side-col">
-            <div class="save-date-script reveal">
+            <div class="save-date-script reveal reveal-right">
               <span class="save-line">Save</span>
               <span class="the-line">the</span>
               <span class="date-line">Date <span class="tiny-heart" aria-hidden="true">♥</span></span>
             </div>
 
-            <div class="countdown-block reveal">
+            <div class="countdown-block reveal" style="--reveal-delay: 0.15s">
               <p class="countdown-title">HÔN LỄ SẼ DIỄN RA SAU:</p>
               <div class="countdown-grid" id="countdown-timer" aria-live="polite">
                 <div class="cd-unit">
@@ -305,15 +305,15 @@
         <h2 class="gifts-title reveal">Hộp mừng cưới</h2>
         <p class="gifts-subtitle reveal">Xin được cảm ơn tình cảm của mọi người!</p>
 
-        <div class="gifts-grid reveal">
-          <div class="gift-item">
+        <div class="gifts-grid">
+          <div class="gift-item reveal reveal-left">
             <button type="button" class="gift-card" data-gift-side="nhaTrai" aria-label="Mở mã QR mừng cưới Nhà trai">
               <img src="assets/decor/gift-box.jpg" alt="Hộp quà mừng cưới Nhà trai" class="gift-box-img pulse-gentle" loading="lazy" />
             </button>
             <span class="gift-label">Nhà trai</span>
           </div>
 
-          <div class="gift-item">
+          <div class="gift-item reveal reveal-right" style="--reveal-delay: 0.12s">
             <button type="button" class="gift-card" data-gift-side="nhaGai" aria-label="Mở mã QR mừng cưới Nhà gái">
               <img src="assets/decor/gift-box.jpg" alt="Hộp quà mừng cưới Nhà gái" class="gift-box-img pulse-gentle" loading="lazy" />
             </button>
@@ -326,7 +326,7 @@
       <section class="sec sec-album" id="section-album">
         <div class="album-header reveal">
           <h2 class="album-title">Album hình cưới</h2>
-          <span class="album-rule" aria-hidden="true"></span>
+          <span class="album-rule reveal reveal-line" aria-hidden="true"></span>
         </div>
 
         <div class="album-grid" id="album-grid"></div>
@@ -338,7 +338,7 @@
           <img src="assets/images/photo-08.jpg" alt="Tuấn Anh và Quỳnh Nga cảm ơn quý khách" class="thankyou-bg" loading="lazy" />
         </div>
         <div class="thankyou-scrim" aria-hidden="true"></div>
-        <div class="thankyou-content reveal">
+        <div class="thankyou-content reveal reveal-zoom">
           <h2 class="thankyou-title">Thank you!</h2>
           <p class="thankyou-text">
             Cảm ơn mọi người đã dành tình cảm cho chúng mình! Sự hiện diện của mọi người chính là món quà ý nghĩa nhất, và chúng mình vô cùng trân quý khi được cùng mọi người chia sẻ niềm hạnh phúc trong ngày trọng đại này.
@@ -357,6 +357,17 @@
   <audio id="bg-audio" preload="auto" loop playsinline>
     <source src="assets/audio/vay-cuoi.mp3?v=20261229d" type="audio/mpeg" />
   </audio>
+
+  <!-- ========== SCROLL PROGRESS BAR & AMBIENT PETALS ========== -->
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true" hidden></div>
+  <div id="ambient-petals-layer" class="ambient-petals-layer" aria-hidden="true" hidden></div>
+
+  <!-- ========== FLOATING SCROLL-TO-TOP BUTTON ========== -->
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 15l-6-6-6 6" />
+    </svg>
+  </button>
 
   <!-- ========== FLOATING MUSIC CONTROL ========== -->
   <div id="music-control-wrap" class="music-control-wrap" hidden>
@@ -411,7 +422,7 @@
   <!-- ========== TOAST NOTIFICATION ========== -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=20261229d"></script>
-  <script src="js/main.js?v=20261229d"></script>
+  <script src="js/config.js?v=20261229e"></script>
+  <script src="js/main.js?v=20261229e"></script>
 </body>
 </html>

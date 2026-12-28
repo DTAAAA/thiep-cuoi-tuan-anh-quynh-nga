@@ -398,13 +398,17 @@
     const footerCouple = document.querySelector(".footer-couple");
     if (footerCouple) footerCouple.innerHTML = `${cfg.couple.brideShort} <span class="footer-heart">♥</span> ${cfg.couple.groomShort} • ${cfg.couple.weddingDateDisplay}`;
 
-    // Swap 2-column Families Grid (NHÀ GÁI left | NHÀ TRAI right)
+    // Swap 2-column Families Grid (NHÀ GÁI left | NHÀ TRAI right) & keep reveal directions aligned
     const famGrid = document.querySelector(".families-grid");
     if (famGrid && famGrid.children.length === 2) {
       famGrid.appendChild(famGrid.children[0]);
+      famGrid.children[0].classList.remove("reveal-right");
+      famGrid.children[0].classList.add("reveal-left");
+      famGrid.children[1].classList.remove("reveal-left");
+      famGrid.children[1].classList.add("reveal-right");
     }
 
-    // Swap Couple Heart Row (Cô Dâu left | Chú Rể right)
+    // Swap Couple Heart Row (Cô Dâu left | Chú Rể right) & keep reveal directions aligned
     const heartRow = document.querySelector(".couple-heart-row");
     if (heartRow && heartRow.children.length === 3) {
       const first = heartRow.children[0];
@@ -413,6 +417,10 @@
       heartRow.appendChild(last);
       heartRow.appendChild(heart);
       heartRow.appendChild(first);
+      heartRow.children[0].classList.remove("reveal-right");
+      heartRow.children[0].classList.add("reveal-left");
+      heartRow.children[2].classList.remove("reveal-left");
+      heartRow.children[2].classList.add("reveal-right");
     }
 
     // Swap Events Dual Grid (NHÀ GÁI left/top | NHÀ TRAI right/bottom)
@@ -427,10 +435,16 @@
       eventsGrid.appendChild(groomCol);
     }
 
-    // Swap Gifts Grid (Nhà gái left | Nhà trai right)
+    // Swap Gifts Grid (Nhà gái left | Nhà trai right) & keep reveal directions aligned
     const giftsGrid = document.querySelector(".gifts-grid");
     if (giftsGrid && giftsGrid.children.length === 2) {
       giftsGrid.appendChild(giftsGrid.children[0]);
+      giftsGrid.children[0].classList.remove("reveal-right");
+      giftsGrid.children[0].classList.add("reveal-left");
+      giftsGrid.children[0].style.removeProperty("--reveal-delay");
+      giftsGrid.children[1].classList.remove("reveal-left");
+      giftsGrid.children[1].classList.add("reveal-right");
+      giftsGrid.children[1].style.setProperty("--reveal-delay", "0.12s");
     }
   }
 
@@ -454,8 +468,8 @@
     document.getElementById("bride-mother").textContent = gg.mother;
     document.getElementById("bride-address").textContent = gg.address;
 
-    renderEvents("bride-events-container", cfg.events.bride);
-    renderEvents("groom-events-container", cfg.events.groom);
+    renderEvents("bride-events-container", cfg.events.bride, isBrideVersion ? "reveal-left" : "reveal-right");
+    renderEvents("groom-events-container", cfg.events.groom, isBrideVersion ? "reveal-right" : "reveal-left");
     renderVenues();
     renderCalendar();
     renderAlbum();
@@ -464,7 +478,7 @@
     applyGuestName(initialGuest, true);
   }
 
-  function renderEvents(containerId, list) {
+  function renderEvents(containerId, list, directionClass = "") {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -475,8 +489,8 @@
         <path d="M13.5 6.5l1.5-2 1.5 2-1.5 1.2z" fill="currentColor"></path>
       </svg>`;
 
-    container.innerHTML = list.map((ev) => `
-      <article class="event-block reveal">
+    container.innerHTML = list.map((ev, idx) => `
+      <article class="event-block reveal${directionClass ? ` ${directionClass}` : ""}" style="--reveal-delay: ${(idx * 0.14).toFixed(2)}s">
         <div class="event-title-row">
           ${ev.hasAccent ? ringSvg : ""}
           <h3 class="event-title">${ev.title}</h3>
@@ -501,8 +515,8 @@
     const venues = isBrideVersion
       ? [cfg.families.nhaGai, cfg.families.nhaTrai]
       : [cfg.families.nhaTrai, cfg.families.nhaGai];
-    container.innerHTML = venues.map((v) => `
-      <article class="venue-card reveal">
+    container.innerHTML = venues.map((v, idx) => `
+      <article class="venue-card reveal ${idx === 0 ? "reveal-left" : "reveal-right"}" style="--reveal-delay: ${(idx * 0.12).toFixed(2)}s">
         <h3 class="venue-heading">${v.venueHeading}</h3>
         <p class="venue-subname">${v.venueName}</p>
         <p class="venue-address">${v.address}</p>
@@ -564,7 +578,7 @@
       const photo = cfg.photos[photoIdx];
       if (!photo) return "";
       return `
-      <button type="button" class="album-tile reveal" data-photo-index="${photoIdx}" aria-label="Xem ảnh ${pos + 1}: ${photo.alt}">
+      <button type="button" class="album-tile reveal" style="--reveal-delay: ${(pos * 0.085).toFixed(3)}s" data-photo-index="${photoIdx}" aria-label="Xem ảnh ${pos + 1}: ${photo.alt}">
         <img src="${photo.src}" alt="${photo.alt}" loading="lazy" />
       </button>`;
     }).join("");
@@ -695,20 +709,178 @@
   function initScrollReveal() {
     const targets = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
-      targets.forEach((el) => el.classList.add("is-visible"));
+      targets.forEach((el) => {
+        el.classList.add("is-visible");
+        if (el.classList.contains("reveal-triptych")) el.classList.add("is-settled");
+      });
       return;
     }
 
     const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          obs.unobserve(entry.target);
+          const el = entry.target;
+          el.classList.add("is-visible");
+          if (el.classList.contains("reveal-triptych")) {
+            window.setTimeout(() => el.classList.add("is-settled"), 1100);
+          }
+          obs.unobserve(el);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
 
     targets.forEach((el) => observer.observe(el));
+  }
+
+  // ---------- Ambient Falling Petals & Gold Sparkles ----------
+  function initAmbientPetals() {
+    const layer = document.getElementById("ambient-petals-layer");
+    if (!layer || layer.dataset.initialized === "1") return;
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    layer.dataset.initialized = "1";
+    const isDesktop = window.innerWidth >= 768;
+    const total = isDesktop ? 14 : 10;
+    const petalColors = [
+      "rgba(218, 126, 134, 0.54)",
+      "rgba(235, 198, 182, 0.56)",
+      "rgba(201, 164, 92, 0.48)",
+      "rgba(196, 98, 108, 0.44)"
+    ];
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < total; i += 1) {
+      const isSparkle = i % 4 === 3;
+      const el = document.createElement("span");
+      el.className = isSparkle ? "wedding-sparkle" : "wedding-petal";
+
+      const left = ((i + 0.5) / total) * 96 + (Math.random() * 5 - 2.5);
+      const duration = isSparkle ? (12 + Math.random() * 6) : (10 + Math.random() * 6);
+      const delay = -(Math.random() * duration);
+      const drift = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 28);
+      const size = isSparkle ? (5 + Math.random() * 3) : (9 + Math.random() * 6);
+
+      el.style.setProperty("--petal-x", `${Math.max(1, Math.min(97, left)).toFixed(1)}%`);
+      el.style.setProperty("--petal-dur", `${duration.toFixed(2)}s`);
+      el.style.setProperty("--petal-delay", `${delay.toFixed(2)}s`);
+      el.style.setProperty("--petal-drift", `${drift.toFixed(1)}px`);
+      el.style.setProperty("--petal-size", `${size.toFixed(1)}px`);
+      if (!isSparkle) {
+        el.style.setProperty("--petal-color", petalColors[i % petalColors.length]);
+      }
+
+      frag.appendChild(el);
+    }
+    layer.appendChild(frag);
+  }
+
+  // ---------- Scroll Effects: Progress Bar, Parallax, Scroll-Spy & Scroll-to-Top ----------
+  let scrollEffectsWired = false;
+  function initScrollEffects() {
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const petalsLayer = document.getElementById("ambient-petals-layer");
+    const topBtn = document.getElementById("scroll-top-btn");
+
+    if (progressBar) progressBar.hidden = false;
+    if (petalsLayer) petalsLayer.hidden = false;
+    if (topBtn) topBtn.hidden = false;
+
+    initAmbientPetals();
+
+    if (scrollEffectsWired) return;
+    scrollEffectsWired = true;
+
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const triptychLeft = document.querySelector(".triptych-left");
+    const triptychRight = document.querySelector(".triptych-right");
+    const heroSection = document.getElementById("section-hero");
+    const thankYouSection = document.getElementById("section-thankyou");
+    const thankYouBg = document.querySelector(".thankyou-bg");
+
+    const navLinks = Array.from(document.querySelectorAll(".desktop-nav-links a[href^='#']"));
+    const spySections = navLinks
+      .map((link) => {
+        const id = link.getAttribute("href").slice(1);
+        const sec = document.getElementById(id);
+        return sec ? { id, sec, link } : null;
+      })
+      .filter(Boolean);
+
+    let ticking = false;
+
+    function updateScrollEffects() {
+      ticking = false;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+
+      // 1. Reading progress bar
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      // 2. Scroll-to-top button visibility
+      if (topBtn) {
+        topBtn.classList.toggle("is-visible", scrollY > 420);
+      }
+
+      // 3. Subtle scroll-linked parallax
+      if (!prefersReduced) {
+        const vh = window.innerHeight || 1;
+        if (heroSection && triptychLeft && triptychRight) {
+          const hr = heroSection.getBoundingClientRect();
+          if (hr.bottom > -80 && hr.top < vh + 80) {
+            const p = Math.max(-1, Math.min(1, (vh * 0.5 - (hr.top + hr.height * 0.5)) / vh));
+            triptychLeft.style.setProperty("--parallax-y", `${(p * 12).toFixed(2)}px`);
+            triptychRight.style.setProperty("--parallax-y", `${(p * -10).toFixed(2)}px`);
+          }
+        }
+        if (thankYouSection && thankYouBg) {
+          const tr = thankYouSection.getBoundingClientRect();
+          if (tr.bottom > -80 && tr.top < vh + 80) {
+            const tp = Math.max(-1, Math.min(1, ((tr.top + tr.height * 0.5) - vh * 0.5) / vh));
+            thankYouBg.style.setProperty("--ty-parallax", `${(tp * 16).toFixed(2)}px`);
+          }
+        }
+      }
+
+      // 4. Desktop sticky nav scroll-spy
+      if (spySections.length) {
+        const marker = scrollY + 140;
+        let activeId = spySections[0].id;
+        for (let i = 0; i < spySections.length; i += 1) {
+          const { id, sec } = spySections[i];
+          if (sec.offsetTop <= marker) {
+            activeId = id;
+          }
+        }
+        if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+          activeId = spySections[spySections.length - 1].id;
+        }
+        spySections.forEach(({ id, link }) => {
+          link.classList.toggle("is-active", id === activeId);
+        });
+      }
+    }
+
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScrollEffects);
+      }
+    }
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate, { passive: true });
+
+    if (topBtn) {
+      topBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? "instant" : "smooth" });
+      });
+    }
+
+    updateScrollEffects();
   }
 
   // ---------- Open Invitation Transition ----------
@@ -726,6 +898,7 @@
 
     startMusic();
     initScrollReveal();
+    initScrollEffects();
 
     window.setTimeout(() => {
       opening.hidden = true;
