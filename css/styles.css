@@ -1556,16 +1556,26 @@ textarea {
   height: 100%;
 }
 
-/* YouTube off-screen player host */
+/* YouTube in-viewport background player host (prevents browser throttling) */
 .yt-music-host {
   position: fixed;
-  left: -9999px;
-  top: -9999px;
-  width: 200px;
-  height: 200px;
-  opacity: 0.001;
+  left: 16px;
+  bottom: 84px;
+  width: 240px;
+  height: 135px;
+  z-index: -1;
+  opacity: 0.01;
   pointer-events: none;
   overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.25s ease;
+}
+
+.yt-music-host.is-expanded {
+  z-index: 910;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Scroll margin so sticky desktop nav doesn't cover section headers */
