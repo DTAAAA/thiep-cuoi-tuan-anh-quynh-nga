@@ -1,0 +1,41 @@
+# Thiệp Mời Cưới Online — Tuấn Anh & Quỳnh Nga
+
+Thiệp cưới điện tử tĩnh (không cần cài đặt, không cần build) được thiết kế riêng cho **Đặng Tuấn Anh & Hoàng Quỳnh Nga** (10 - 11/01/2027, tức 03 - 04/12 năm Bính Ngọ), tối ưu hiển thị trên cả **điện thoại** lẫn **máy tính**.
+
+## Link thiệp online
+- **Đường dẫn chính:** `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/`
+- **Ví dụ link mời cá nhân hóa:** `https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n%20Minh%20c%C3%B9ng%20ng%C6%B0%E1%BB%9Di%20th%C6%B0%C6%A1ng`
+
+## 1. Cách mở xem trên máy cá nhân
+- Mở trực tiếp file `index.html` bằng trình duyệt (Chrome, Edge, Safari...).
+- Hoặc chạy server nội bộ trong thư mục dự án:
+  ```powershell
+  python -m http.server 8765
+  ```
+  rồi truy cập `http://localhost:8765`.
+
+## 2. Cách tạo link mời cá nhân hóa cho từng khách
+Thiệp hỗ trợ **cả 2 cách**:
+1. **Dùng tham số `?Ten=` trên đường dẫn**, ví dụ:
+   ```text
+   https://dtaaaa.github.io/thiep-cuoi-tuan-anh-quynh-nga/?Ten=B%E1%BA%A1n%20Minh%20c%C3%B9ng%20ng%C6%B0%E1%BB%9Di%20th%C6%B0%C6%A1ng
+   ```
+2. **Dùng ngay nút "Tạo link mời"** ở góc trên màn hình mở đầu, thanh menu máy tính hoặc cuối trang:
+   - Nhập tên người được mời
+   - Xem trước ngay dòng chữ thư pháp màu đỏ trên phong bì
+   - Bấm **Sao chép link** để gửi qua Zalo/Messenger/Facebook
+
+## 3. Nhạc nền
+- Mặc định thiệp phát bài **Váy Cưới - Trung Tự** qua YouTube IFrame API (tự lặp lại, có nút bật/tắt góc trái dưới và tự chuyển sang bản dự phòng hoặc giai điệu piano nhẹ nếu thiết bị chặn YouTube).
+- Nếu muốn dùng file MP3 riêng không phụ thuộc YouTube: đặt file nhạc vào `assets/audio/vay-cuoi.mp3` rồi điền `customMusicUrl: "assets/audio/vay-cuoi.mp3"` trong `music` của `js/config.js`.
+
+## 4. Cấu trúc thư mục
+- `index.html` — Cấu trúc toàn bộ màn hình mở đầu & thiệp cưới chính (responsive mobile + desktop)
+- `css/styles.css` — Giao diện mobile-first `420px` & desktop `960px`, màu đỏ đô `#8c0101` & nền giấy kem
+- `js/config.js` — Nơi tập trung toàn bộ thông tin (tên, nhạc, ngày giờ, địa chỉ, bản đồ, ngân hàng, ảnh)
+- `js/main.js` — Xử lý mở phong bì, `?Ten=`, tạo link mời, lịch tháng 1/2027, đếm ngược, form RSVP, QR mừng cưới, lightbox album và nhạc nền
+- `assets/images/` — 12 ảnh cưới (`photo-01.jpg` → `photo-12.jpg`) và 2 mã QR (`qr-nha-trai.jpg`, `qr-nha-gai.jpg`)
+- `assets/decor/` — Họa tiết phong bì sáp dấu Song Hỷ, trái tim màu nước, hộp quà và minh họa cô dâu chú rể
+
+## 5. Tùy chỉnh thêm (trong `js/config.js`)
+- **Lưu RSVP vào Google Sheets:** Tạo Google Apps Script / Formspree endpoint rồi dán URL vào `rsvpWebhookUrl`. Mặc định lời chúc vẫn được lưu trên trình duyệt của người gửi và hiển thị ngay dưới form.
