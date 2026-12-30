@@ -58,14 +58,17 @@
   function buildInviteUrl(rawName) {
     const base = new URL("./", window.location.href);
     base.search = "";
+    base.hash = "";
+    const params = new URLSearchParams();
     if (mode === "gai") {
-      base.searchParams.set("nha", "gai");
+      params.set("nha", "gai");
     }
     const trimmed = (rawName || "").trim();
     if (trimmed) {
-      base.searchParams.set("Ten", trimmed);
+      params.set("Ten", trimmed);
     }
-    return base.toString();
+    const hashStr = params.toString();
+    return hashStr ? `${base.toString()}#${hashStr}` : base.toString();
   }
 
   function loadJson(key) {
@@ -171,16 +174,19 @@
       return;
     }
     historyWrap.hidden = false;
-    historyList.innerHTML = list.map((item, idx) => `
+    historyList.innerHTML = list.map((item, idx) => {
+      const freshUrl = buildInviteUrl(item.name);
+      return `
       <li class="history-item">
         <span class="history-name">${escapeHtml(item.name)}</span>
         <div class="history-item-btns">
           <button type="button" class="mini-btn" data-copy-idx="${idx}">Copy</button>
-          <a class="mini-btn" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Xem</a>
+          <a class="mini-btn" href="${escapeHtml(freshUrl)}" target="_blank" rel="noopener noreferrer">Xem</a>
           <button type="button" class="mini-btn mini-btn-del" data-del-idx="${idx}" aria-label="Xóa">×</button>
         </div>
       </li>
-    `).join("");
+    `;
+    }).join("");
   }
 
   function updatePreview() {
@@ -332,7 +338,7 @@
       const copyTarget = e.target.closest("[data-copy-idx]");
       if (copyTarget) {
         const item = loadJson(linksKey())[Number(copyTarget.dataset.copyIdx)];
-        if (item) copyText(item.url, `Đã sao chép link mời cho "${item.name}"!`);
+        if (item) copyText(buildInviteUrl(item.name), `Đã sao chép link mời cho "${item.name}"!`);
         return;
       }
       const delTarget = e.target.closest("[data-del-idx]");

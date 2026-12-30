@@ -6,8 +6,10 @@
 
   const STORAGE_KEY_WISHES = "wedding_rsvp_wishes_ta_qn_2027";
   const qs = new URLSearchParams(window.location.search);
-  const initialGuest = (qs.get("Ten") || qs.get("ten") || "").trim();
-  const isBrideVersion = (qs.get("nha") || qs.get("side") || "").toLowerCase() === "gai";
+  const rawHash = (window.location.hash || "").replace(/^#/, "");
+  const hs = rawHash.includes("=") ? new URLSearchParams(rawHash) : new URLSearchParams();
+  const initialGuest = (qs.get("Ten") || qs.get("ten") || hs.get("Ten") || hs.get("ten") || "").trim();
+  const isBrideVersion = (qs.get("nha") || qs.get("side") || hs.get("nha") || hs.get("side") || "").toLowerCase() === "gai";
 
   let currentGuestName = initialGuest || cfg.couple.defaultGuestName;
   let hasCustomGuestName = Boolean(initialGuest);
@@ -341,14 +343,18 @@
   }
 
   function buildInviteUrl(guestName) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("ten");
-    if (guestName && guestName.trim()) {
-      url.searchParams.set("Ten", guestName.trim());
-    } else {
-      url.searchParams.delete("Ten");
+    const url = new URL("./", window.location.href);
+    url.search = "";
+    url.hash = "";
+    const params = new URLSearchParams();
+    if (isBrideVersion) {
+      params.set("nha", "gai");
     }
-    return url.toString();
+    if (guestName && guestName.trim()) {
+      params.set("Ten", guestName.trim());
+    }
+    const hashStr = params.toString();
+    return hashStr ? `${url.toString()}#${hashStr}` : url.toString();
   }
 
   async function copyText(text, successMsg) {
@@ -1125,6 +1131,18 @@
   function wireEvents() {
     // Open envelope
     document.getElementById("open-envelope-btn").addEventListener("click", openInvitation);
+
+    // Smooth-scroll section links without overwriting #Ten=... / #nha=gai hash params
+    document.querySelectorAll('.desktop-nav-brand[href^="#section-"], .desktop-nav-links a[href^="#section-"], .hero-scroll-btn[href^="#section-"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const targetId = link.getAttribute("href").slice(1);
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        e.preventDefault();
+        const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        targetEl.scrollIntoView({ behavior: prefersReduced ? "instant" : "smooth", block: "start" });
+      });
+    });
 
     // Optional inline guest editing & link builder (only present if creator controls exist)
     const quickBox = document.getElementById("opening-quick-input");
